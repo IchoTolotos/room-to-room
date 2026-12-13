@@ -64,7 +64,7 @@ for (const viewport of dimensions)
 
     await link("Compare").click();
     await expect(page.getByRole("img", { name: "Living room · Full render" })).toBeVisible();
-    await expect(page.getByText("26.25 dB")).toBeVisible();
+    await expect(page.getByText("25.79 dB")).toBeVisible();
     const wipe = page.getByRole("slider", { name: "Photograph coverage" });
     await wipe.press("End");
     await expect(wipe).toHaveValue("100");
@@ -75,11 +75,11 @@ for (const viewport of dimensions)
     expect(Number(await wipe.inputValue())).toBeCloseTo(55, 0);
     await button("Previous comparison").click();
     await expect(page.getByText("Behind the door", { exact: true })).toBeVisible();
-    await expect(page.getByText("18.40 dB")).toBeVisible();
+    await expect(page.getByText("18.53 dB")).toBeVisible();
     await page.getByRole("combobox", { name: "Compare model" }).selectOption("selected");
     await expect(page.getByRole("img", { name: "Behind the door · Coverage render" })).toBeVisible();
     await button("How the scores work").click();
-    await expect(page.getByRole("cell", { name: "26.81 dB" })).toBeVisible();
+    await expect(page.getByRole("cell", { name: "27.06 dB" })).toBeVisible();
     await page.keyboard.press("Escape");
     await page.goBack();
     await expect(subset).toHaveValue("held");

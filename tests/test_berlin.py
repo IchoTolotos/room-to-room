@@ -51,8 +51,9 @@ def test_filters_are_disjoint_from_test_cameras_and_trace_back_to_the_plans():
 @pytest.mark.parametrize("run", ["full", "uniform", "selected"])
 def test_every_displayed_score_is_from_the_matching_exported_run(run):
     index = read(ASSETS / "index.json")
-    info = read(RUNS / run / "run.json")
-    report = read(RUNS / run / "scores.json")
+    record_dir = RUNS / ("depth" if run == "full" else run)
+    info = read(record_dir / "run.json")
+    report = read(record_dir / "scores.json")
     held = [r["id"] for r in read(ASSETS / "cameras/index.json")["photos"] if r["holdout"]]
     assert [v["name"] for v in report["views"]] == [f"{i:08d}.jpg" for i in held]
     assert len(held) == info["holdout"] == 95
@@ -71,7 +72,7 @@ def test_every_displayed_score_is_from_the_matching_exported_run(run):
         assert match["scores"][run] == {k: record[k] for k in ("psnr", "ssim")}
 
 
-@pytest.mark.parametrize(("run", "filename"), [("full", "apartment.spz"), ("uniform", "light.spz")])
+@pytest.mark.parametrize(("run", "filename"), [("depth", "apartment.spz"), ("uniform", "light.spz")])
 def test_shipped_model_hash_and_header_match_the_run(run, filename):
     model = ASSETS / filename
     info = read(RUNS / run / "run.json")

@@ -58,7 +58,7 @@
                   </button>
                   <div id="quality" hidden>
                     <span class="small-caps">Model quality</span>
-                    <button data-quality="full">Full detail <small>34.6 MB</small></button>
+                    <button data-quality="full">Full detail <small>34.5 MB</small></button>
                     <button data-quality="uniform">Light <small>10.8 MB</small></button>
                   </div>
                 </div>
@@ -120,7 +120,7 @@
               </div>
               <div>
                 <dt>Gaussians</dt>
-                <dd>1,931,737</dd>
+                <dd>1,921,429</dd>
               </div>
               <div>
                 <dt>Test photos</dt>
@@ -375,7 +375,7 @@
         controls
         muted
         preload="none"
-        aria-label="Silent walkthrough rendered from the full model"
+        aria-label="Silent walkthrough of the original photo-only model"
         src="./berlin/walkthrough.mp4"
       ></video>
     </dialog>
@@ -388,11 +388,11 @@
         Berlin apartment to train a 3D Gaussian splat and kept 95 others for comparison.
       </p>
       <p>
-        The seven starting points and the short film are new views through the full model. In 3D, Spark
-        renders the scene on your device. Choose Light for a smaller download.
+        For Full detail I estimated depth from the photos with Depth Anything V2 Small. The film shows my
+        first version, trained on photos alone. Light uses 512 photos for a smaller download.
       </p>
       <div class="downloads">
-        <a href="./berlin/apartment.spz" download><i data-icon="download"></i> Full SPZ · 34.6 MB</a
+        <a href="./berlin/apartment.spz" download><i data-icon="download"></i> Full SPZ · 34.5 MB</a
         ><a href="./berlin/light.spz" download><i data-icon="download"></i> Light SPZ · 10.8 MB</a>
       </div>
       <details class="own">
@@ -476,8 +476,8 @@
         <tbody id="results"></tbody>
       </table>
       <p>
-        Each model uses the same initial sparse cloud. The full run also gets twice as many training steps and
-        a larger splat budget. The two 512-view runs differ only in which photographs they use.
+        Full detail adds points from estimated depth and uses twice as many training steps. The two 512-photo
+        runs start from the same sparse points and differ in how I picked the photos.
       </p>
       <p>
         Scores use the exported SPZ rendered with gsplat, before JPEG encoding. The browser uses a different

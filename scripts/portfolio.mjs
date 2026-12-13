@@ -78,7 +78,7 @@ get("main").insertAdjacentHTML(
   `
   <nav class="projects" aria-label="Browse projects">
     <a href="/handbook" aria-label="Previous project, Filmmaking Handbook"><span aria-hidden="true">←</span> Filmmaking Handbook</a>
-    <small>04 / 08</small>
+    <small>04 / 09</small>
     <a href="/portfolio/crispy-fries" aria-label="Next project, Crispy Fries">Crispy Fries <span aria-hidden="true">→</span></a>
   </nav>`,
 );

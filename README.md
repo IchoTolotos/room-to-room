@@ -6,7 +6,7 @@ I used [gsplat](https://github.com/nerfstudio-project/gsplat) to fit 3D Gaussian
 
 [![Living room rendered from the trained model](docs/living.webp)](https://www.pablothiermann.com/room-to-room)
 
-[21-second film](viewer/public/berlin/walkthrough.mp4) · [Full SPZ, 34.6 MB](viewer/public/berlin/apartment.spz) · [Light SPZ, 10.8 MB](viewer/public/berlin/light.spz)
+[21-second film](viewer/public/berlin/walkthrough.mp4) · [Full SPZ, 34.5 MB](viewer/public/berlin/apartment.spz) · [Light SPZ, 10.8 MB](viewer/public/berlin/light.spz)
 
 ## Run the viewer
 
@@ -36,15 +36,16 @@ The focal estimate is specific to this lens. See the [reconstruction guide](docs
 
 ## Berlin results
 
-I compared three models on the same 95 held-out photos. At 512 photos, uniform sampling beat my coverage selector on both metrics. I used the uniform model for **Light**.
+I compared four runs on the same 95 held-out photos. At 512 photos, uniform sampling beat my coverage selector on both metrics. I used the uniform model for **Light**.
 
 | Training photos | Steps | Gaussians | PSNR | SSIM |
 | --- | ---: | ---: | ---: | ---: |
-| [Full · 1,416](experiments/berlin/results/full/scores.json) | 48,000 | 1,931,737 | 26.81 dB | 0.8842 |
+| [Full with depth · 1,416](experiments/berlin/results/depth/scores.json) | 48,000 | 1,921,429 | 27.06 dB | 0.8905 |
+| [Original · 1,416](experiments/berlin/results/full/scores.json) | 48,000 | 1,931,737 | 26.81 dB | 0.8842 |
 | [Uniform · 512](experiments/berlin/results/uniform/scores.json) | 24,000 | 594,278 | 23.66 dB | 0.8308 |
 | [Coverage · 512](experiments/berlin/results/selected/scores.json) | 24,000 | 594,332 | 23.24 dB | 0.8254 |
 
-All three runs used the same sparse points from the full training set. The full model had twice as many steps and a higher Gaussian limit. [Training and evaluation details](docs/berlin.md#reproduce-the-models)
+Full adds points from estimated depth. The film shows the original run. Both 1,416-photo runs had twice as many steps and a higher Gaussian limit than the smaller runs. [Training and evaluation details](docs/berlin.md#reproduce-the-models)
 
 ## Experiments
 

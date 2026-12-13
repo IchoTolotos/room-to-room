@@ -76,7 +76,7 @@ Each job uses seed 42, degree-1 spherical harmonics, no depth and no synthetic s
 
 | Run | Actual SPZ | PSNR | SSIM | Run record | Per-camera data |
 | --- | ---: | ---: | ---: | --- | --- |
-| Full | 34.56 MB | 26.81 dB | 0.8842 | [Configuration](../experiments/berlin/results/full/run.json) | [95 views](../experiments/berlin/results/full/scores.json) |
+| Original | 34.56 MB | 26.81 dB | 0.8842 | [Configuration](../experiments/berlin/results/full/run.json) | [95 views](../experiments/berlin/results/full/scores.json) |
 | Uniform | 10.83 MB | 23.66 dB | 0.8308 | [Configuration](../experiments/berlin/results/uniform/run.json) | [95 views](../experiments/berlin/results/uniform/scores.json) |
 | Coverage | 10.85 MB | 23.24 dB | 0.8254 | [Configuration](../experiments/berlin/results/selected/run.json) | [95 views](../experiments/berlin/results/selected/scores.json) |
 
@@ -88,7 +88,7 @@ The 95 test photos follow the original walk. The 1,416 training cameras point be
 
 ## Estimated depth
 
-I repeated the Full run with depth estimates from the same 1,416 training photos. This uses the original COLMAP tracks, so start with the complete prepared bundle above. The first command adds the optional depth estimator to the CUDA environment.
+I repeated the original 1,416-photo run with depth estimates from the same 1,416 training photos. This uses the original COLMAP tracks, so start with the complete prepared bundle above. The first command adds the optional depth estimator to the CUDA environment.
 
 ```sh
 python -m pip install -e '.[depth]'
@@ -106,22 +106,22 @@ The [landmark check](../experiments/berlin/landmarks.py) compares rendered Z wit
 
 | Model | PSNR | SSIM | Median relative depth error | Depth over 15% too near |
 | --- | ---: | ---: | ---: | ---: |
-| [Full](../experiments/berlin/results/full/landmarks.json) | 26.81 dB | 0.8842 | 0.91% | 2,918 of 161,064 |
-| [Estimated depth](../experiments/berlin/results/depth/landmarks.json) | 27.06 dB | 0.8905 | 0.60% | 1,192 of 161,064 |
+| [Original](../experiments/berlin/results/full/landmarks.json) | 26.81 dB | 0.8842 | 0.91% | 2,918 of 161,064 |
+| [Full with estimated depth](../experiments/berlin/results/depth/landmarks.json) | 27.06 dB | 0.8905 | 0.60% | 1,192 of 161,064 |
 
-The [depth run](../experiments/berlin/results/depth/run.json) improved PSNR on 59 of the [95 test photos](../experiments/berlin/results/depth/scores.json) and SSIM on 75. It used the same training photos, step count and two-million-splat limit as Full. Only 30 cells met the plane test. Since initialization, depth loss, carving and plane constraints changed together, the comparison cannot isolate any one of them. In the run record, `depth` refers to sensor depth and `estimated` records this separate experiment.
+The [depth run](../experiments/berlin/results/depth/run.json) improved PSNR on 59 of the [95 test photos](../experiments/berlin/results/depth/scores.json) and SSIM on 75. It used the same training photos, step count and two-million-splat limit as the original. Only 30 cells met the plane test. Since initialization, depth loss, carving and plane constraints changed together, the comparison cannot isolate any one of them. In the run record, `depth` refers to sensor depth and `estimated` records this separate experiment.
 
 The bathroom tiles and lower kitchen cabinets look clearer. The ceiling has fewer dark gaps but still shows a diagonal seam. The washer door and the floor under the coffee table remain blurry.
 
 ## Make the walkthrough
 
-The [camera path](../experiments/berlin/route.json) contains seven short moves through the trained model. The first command makes the hero stills. The second renders one out-and-back loop per shot. FFmpeg packages the outbound half of each loop into the 21-second film. The README uses one full loop.
+The [camera path](../experiments/berlin/route.json) contains seven short moves through the trained model. The Full walkthrough, stills, cutaway and photo comparisons use the new depth run. The film and mask exercise use the original photo-only run. The first command makes the hero stills. The second renders one out-and-back loop per shot. FFmpeg packages the outbound half of each loop into the 21-second film. The README uses one full loop.
 
 ```sh
-room-to-room render outputs/full/scene.spz experiments/berlin/route.json outputs/posters --width 1920 --height 1080
+room-to-room render outputs/depth/scene.spz experiments/berlin/route.json outputs/posters --width 1920 --height 1080
 room-to-room render outputs/full/scene.spz experiments/berlin/route.json outputs/sequence --width 1600 --height 900 --frames 180
 bash experiments/berlin/film.sh outputs/sequence outputs/film
-python -m experiments.berlin.showcase outputs/berlin outputs/full outputs/uniform outputs/selected outputs/posters outputs/sequence outputs/film/berlin.mp4 outputs/site
+python -m experiments.berlin.showcase outputs/berlin outputs/depth outputs/uniform outputs/selected outputs/posters outputs/sequence outputs/film/berlin.mp4 outputs/site
 ```
 
 The [site builder](../experiments/berlin/showcase.py) assembles the data in a new directory so a fresh run cannot overwrite the included scene. It makes thumbnails, matched photo/render pairs, the sliced top view and the revolving point sample. It uses the checked-in incremental alignment for map membership unless you supply `--results` with the corresponding alignment report and selection files.
