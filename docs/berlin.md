@@ -2,6 +2,8 @@
 
 The models in the [viewer](../README.md#run-the-viewer) use the published Zip-NeRF camera poses. In a separate experiment, I used 2D feature tracks to estimate poses in six groups and compared two ways to align them.
 
+For the current Full model, see [Six rooms](six-rooms.md). The commands here cover the earlier gsplat models and the separate camera alignment experiment.
+
 ## Source files
 
 The input is the undistorted Berlin apartment from [Zip-NeRF](https://jonbarron.info/zipnerf/), distributed through [SMERF](https://smerf-3d.github.io/). The [archive](https://storage.googleapis.com/gresearch/refraw360/zipnerf-undistorted/berlin.zip) is about 6 GB before extraction. See [credit and reuse](../DATA.md). The gallery, evaluation tables, camera replay, desk simulation and small reconstruction in the README all work without downloading the archive.
@@ -115,7 +117,7 @@ The bathroom tiles and lower kitchen cabinets look clearer. The ceiling has fewe
 
 ## Make the walkthrough
 
-The [camera path](../experiments/berlin/route.json) contains seven short moves through the trained model. The Full walkthrough, stills, cutaway and photo comparisons use the new depth run. The film and mask exercise use the original photo-only run. The first command makes the hero stills. The second renders one out-and-back loop per shot. FFmpeg packages the outbound half of each loop into the 21-second film. The README uses one full loop.
+The [camera path](../experiments/berlin/route.json) contains seven short moves through the trained model. These commands rebuild the earlier depth run, including the cutaway still used on the site. The current Full walkthrough, stills and photo comparisons use [LiteGS](six-rooms.md). The film and mask exercise use the original photo-only run. The first command makes the hero stills. The second renders one out-and-back loop per shot. FFmpeg packages the outbound half of each loop into the 21-second film. The [original preview](living.webp) uses one full loop.
 
 ```sh
 room-to-room render outputs/depth/scene.spz experiments/berlin/route.json outputs/posters --width 1920 --height 1080

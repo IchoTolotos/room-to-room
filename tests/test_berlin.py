@@ -10,7 +10,7 @@ import numpy as np
 import pytest
 from PIL import Image
 
-from experiments.berlin import mask
+from experiments.berlin import mask, rooms
 from room_to_room.render import browser_pose
 from room_to_room.scene import read_frames
 from room_to_room.spz import HEADER
@@ -51,14 +51,18 @@ def test_filters_are_disjoint_from_test_cameras_and_trace_back_to_the_plans():
 @pytest.mark.parametrize("run", ["full", "uniform", "selected"])
 def test_every_displayed_score_is_from_the_matching_exported_run(run):
     index = read(ASSETS / "index.json")
-    record_dir = RUNS / ("depth" if run == "full" else run)
+    record_dir = RUNS / ("rooms" if run == "full" else run)
     info = read(record_dir / "run.json")
     report = read(record_dir / "scores.json")
     held = [r["id"] for r in read(ASSETS / "cameras/index.json")["photos"] if r["holdout"]]
     assert [v["name"] for v in report["views"]] == [f"{i:08d}.jpg" for i in held]
     assert len(held) == info["holdout"] == 95
-    assert info["teachers"] == 0 and info["depth"] is False
-    assert info["scene_sha256"] == read(RUNS / "full/run.json")["scene_sha256"]
+    if run == "full":
+        assert info["recipe"] == "planes-da3-rooms-bounded"
+        assert read(record_dir / "schedule.json")["generated_photos"] == 0
+    else:
+        assert info["teachers"] == 0 and info["depth"] is False
+        assert info["scene_sha256"] == read(RUNS / "full/run.json")["scene_sha256"]
     assert {**info["export"], "training": info["training"], "steps": info["steps"]} == index["models"][run]
     if run != "full":
         assert digest(RUNS / f"{run}.json") == info["selection_sha256"]
@@ -72,9 +76,26 @@ def test_every_displayed_score_is_from_the_matching_exported_run(run):
         assert match["scores"][run] == {k: record[k] for k in ("psnr", "ssim")}
 
 
-@pytest.mark.parametrize(("run", "filename"), [("depth", "apartment.spz"), ("uniform", "light.spz")])
-def test_shipped_model_hash_and_header_match_the_run(run, filename):
-    model = ASSETS / filename
+def test_six_room_training_uses_every_training_camera_and_no_validation_cameras():
+    rooms.replay()
+    frames = read(RUNS / "rooms/scene.json")["frames"]
+    assert {f["id"] for f in frames if f["holdout"]} == {
+        p["id"] for p in read(ASSETS / "cameras/index.json")["photos"] if p["holdout"]
+    }
+    groups = rooms.assignments(frames)
+    assert len(groups) == 6 and sum(map(len, groups.values())) == 1467
+    assert len(set().union(*groups.values())) == 1416
+
+
+@pytest.mark.parametrize("run", ["rooms", "uniform"])
+def test_shipped_model_hash_and_header_match_the_run(run, tmp_path):
+    if run == "rooms":
+        model = tmp_path / "scene.spz"
+        rooms.export(model)
+        with pytest.raises(FileExistsError):
+            rooms.export(model)
+    else:
+        model = ASSETS / "light.spz"
     info = read(RUNS / run / "run.json")
     assert model.stat().st_size == info["export"]["bytes"]
     assert digest(model) == info["export"]["sha256"]
@@ -95,7 +116,9 @@ def test_the_static_site_contains_exactly_the_intended_assets():
     photos = read(ASSETS / "cameras/index.json")
     inventory = {
         "index.json",
-        "apartment.spz",
+        "six-rooms-340f1389.spz.1",
+        "six-rooms-340f1389.spz.2",
+        "six-rooms-340f1389.spz.3",
         "light.spz",
         "walkthrough.mp4",
         "cameras/index.json",

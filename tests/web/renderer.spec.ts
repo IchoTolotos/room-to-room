@@ -61,7 +61,9 @@ test("sliding into the hallway wall stops before the bedroom", async ({ page }) 
 
 for (const variant of ["Light", "Full detail"])
   test(`walk with the real ${variant} model`, async ({ page }) => {
-    test.setTimeout(180_000);
+    // With 7.8M splats a single SwiftShader screenshot can take over a minute.
+    const full = variant === "Full detail";
+    test.setTimeout(full ? 420_000 : 180_000);
     const errors: string[] = [];
     page.on("pageerror", (error) => errors.push(error.message));
     await page.setViewportSize({ width: 896, height: 504 });
@@ -69,7 +71,7 @@ for (const variant of ["Light", "Full detail"])
     await page.getByRole("button", { name: /Model quality/ }).click();
     await page.getByRole("button", { name: new RegExp("^" + variant) }).click();
     const loaded = page.waitForResponse(
-      (r) => r.url().endsWith(variant === "Light" ? "/light.spz" : "/apartment.spz"),
+      (r) => r.url().endsWith(variant === "Light" ? "/light.spz" : "/six-rooms-340f1389.spz.3"),
       { timeout: 45_000 },
     );
     await page.getByRole("button", { name: "Explore in 3D" }).click();
@@ -81,7 +83,9 @@ for (const variant of ["Light", "Full detail"])
     expect(await errorToPoster(page, "living")).toBeLessThan(22);
     await page.getByRole("button", { name: "Dining table", exact: true }).click();
     await expect(canvas).toBeFocused();
-    await expect.poll(() => errorToPoster(page, "dining"), { timeout: 40_000 }).toBeLessThan(22);
+    await expect
+      .poll(() => errorToPoster(page, "dining"), { timeout: full ? 180_000 : 40_000 })
+      .toBeLessThan(22);
     expect(await errorToPoster(page, "living")).toBeGreaterThan(28);
     if (variant === "Light") {
       await page.mouse.move(350, 218);
@@ -102,7 +106,7 @@ test("open a local SPZ and its scene cameras without uploading them", async ({ p
   const models: string[] = [];
   page.on("request", (r) => {
     if (r.method() !== "GET") writes.push(r.url());
-    if (r.url().endsWith(".spz")) models.push(r.url());
+    if (r.url().includes(".spz")) models.push(r.url());
   });
   await page.setViewportSize({ width: 896, height: 504 });
   await page.goto("/");
@@ -124,7 +128,9 @@ test("open a local SPZ and its scene cameras without uploading them", async ({ p
   expect(await errorToPoster(page, "living")).toBeLessThan(22);
   await page.getByRole("slider", { name: "Local camera" }).press("End");
   await expect(page.getByText("Camera 2 of 2")).toBeVisible();
-  await expect.poll(() => errorToPoster(page, "dining"), { timeout: 40_000 }).toBeLessThan(22);
+  await expect
+    .poll(() => errorToPoster(page, "dining"), { timeout: full ? 180_000 : 40_000 })
+    .toBeLessThan(22);
   await page.keyboard.press("Escape");
   await expect(page.getByRole("button", { name: "Living room", exact: true })).toBeVisible();
   expect(models).toEqual([]);

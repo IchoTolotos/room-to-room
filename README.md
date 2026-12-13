@@ -2,11 +2,11 @@
 
 [**Interactive demo**](https://www.pablothiermann.com/room-to-room) · [Camera map](https://www.pablothiermann.com/room-to-room#cameras) · [Photo vs. render](https://www.pablothiermann.com/room-to-room#compare)
 
-I used [gsplat](https://github.com/nerfstudio-project/gsplat) to fit 3D Gaussians to 1,416 photos of a Berlin apartment. The camera poses and sparse points come from [Zip-NeRF](https://jonbarron.info/zipnerf/). [Spark](https://github.com/sparkjsdev/spark) renders the scene in the browser.
+I trained six overlapping rooms in [LiteGS](https://github.com/MooreThreads/LiteGS), then refined them together using 1,416 photos of a Berlin apartment. [Depth Anything 3](https://huggingface.co/depth-anything/DA3NESTED-GIANT-LARGE-1.1) estimated the surfaces. [Spark](https://github.com/sparkjsdev/spark) renders the result in the browser.
 
-[![Living room rendered from the trained model](docs/living.webp)](https://www.pablothiermann.com/room-to-room)
+[![Living room in the six-room reconstruction](viewer/public/berlin/rooms/living.jpg)](https://www.pablothiermann.com/room-to-room)
 
-[21-second film](viewer/public/berlin/walkthrough.mp4) · [Full SPZ, 34.5 MB](viewer/public/berlin/apartment.spz) · [Light SPZ, 10.8 MB](viewer/public/berlin/light.spz)
+**Noncommercial research and evaluation only** · [Full SPZ, 139 MB](https://github.com/IchoTolotos/room-to-room/releases/download/berlin-six-rooms-v1/scene.spz) · [Camera poses](experiments/berlin/results/rooms/scene.json) · [Method and results](docs/six-rooms.md)
 
 ## Run the viewer
 
@@ -34,30 +34,18 @@ room-to-room ply outputs/small outputs/points.ply
 
 The focal estimate is specific to this lens. See the [reconstruction guide](docs/reconstruction.md) for other inputs and CUDA training.
 
-## Berlin results
+## What changed
 
-I compared four runs on the same 95 held-out photos. At 512 photos, uniform sampling beat my coverage selector on both metrics. I used the uniform model for **Light**.
+I corrected the lens distortion in the original [Zip-NeRF](https://jonbarron.info/zipnerf/) photos to keep more of the floor and ceiling. On the 95 validation views, the biggest gain over the previous gsplat model was in those extra rows. PSNR went from 24.82 to 28.32 dB. The central crop barely changed, from 27.06 to 27.10 dB.
 
-| Training photos | Steps | Gaussians | PSNR | SSIM |
-| --- | ---: | ---: | ---: | ---: |
-| [Full with depth · 1,416](experiments/berlin/results/depth/scores.json) | 48,000 | 1,921,429 | 27.06 dB | 0.8905 |
-| [Original · 1,416](experiments/berlin/results/full/scores.json) | 48,000 | 1,931,737 | 26.81 dB | 0.8842 |
-| [Uniform · 512](experiments/berlin/results/uniform/scores.json) | 24,000 | 594,278 | 23.66 dB | 0.8308 |
-| [Coverage · 512](experiments/berlin/results/selected/scores.json) | 24,000 | 594,332 | 23.24 dB | 0.8254 |
+[Replay the room split](docs/six-rooms.md#replay-the-split) or inspect the [per-view scores](experiments/berlin/results/rooms/scores.json). The modified LiteGS trainer is external. The included [gsplat training pipeline](docs/berlin.md#reproduce-the-models) produces the earlier models, including [Light](viewer/public/berlin/light.spz). The [film](viewer/public/berlin/walkthrough.mp4) shows the first photo-only run.
 
-Full adds points from estimated depth. The film shows the original run. Both 1,416-photo runs had twice as many steps and a higher Gaussian limit than the smaller runs. [Training and evaluation details](docs/berlin.md#reproduce-the-models)
+## Other experiments
 
-## Experiments
+- [Camera alignment](docs/berlin.md#joining-the-rooms) · How many shared photos let me join adjacent rooms?
+- [Capture guidance](docs/capture.md) · Which surfaces can a phone see from a different height?
+- [Masked views](docs/completion.md) · How do three cameras see the same patch? I used no generated images in the Berlin models.
 
-- [Estimated depth](docs/berlin.md#estimated-depth) · I retrained the scene with depth estimates from the same photos. Median depth error at held-out landmarks fell from 0.91% to 0.60%.
-- [Camera alignment](docs/berlin.md#joining-the-rooms) · With 24 shared photos per neighbouring pair, the incremental mapper connected all six groups. A single reference run connected two. Run `npm run replay` to repeat the alignment from the saved poses.
-- [Capture guidance](docs/capture.md) · `npm run gaps` simulates how lowering a depth camera reveals the underside of a desk.
-- [Masked views](docs/completion.md) · `python -m experiments.berlin.mask outputs/guitar` prepares a World Labs Chisel request without sending it. I trained the Berlin models on real photos only.
+[Builds and tests](docs/development.md) · [Research terms](LICENSE) · [Credits](THIRD_PARTY.md) · [Data and attribution](DATA.md)
 
-[Builds, tests and file formats](docs/development.md)
-
-## License
-
-Original code © 2026 Pablo Thiermann and contributors, [Apache-2.0](LICENSE). See [third-party credits](THIRD_PARTY.md) and [NOTICE](NOTICE).
-
-Berlin photos, cameras, trained models and renders are [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Source photographs and calibration by Jonathan T. Barron, Ben Mildenhall, Dor Verbin, Pratul P. Srinivasan and Peter Hedman, [Zip-NeRF](https://jonbarron.info/zipnerf/) via [SMERF](https://smerf-3d.github.io/). [Attribution and modifications](DATA.md)
+Berlin by Jonathan T. Barron, Ben Mildenhall, Dor Verbin, Pratul P. Srinivasan and Peter Hedman, via [SMERF](https://smerf-3d.github.io/). The photos and calibration are [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The [earlier software](licenses/apache-2.0.txt) retains Apache 2.0.

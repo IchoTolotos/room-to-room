@@ -3,26 +3,65 @@ Room to Room
 Room to Room
 Copyright 2026 Pablo Thiermann and contributors
 
-Original software is licensed under the Apache License, Version 2.0.
-See LICENSE for the full text and THIRD_PARTY.md for dependency notices.
+The six-room reconstruction and new research materials are for
+noncommercial research and evaluation only. See LICENSE for scope.
+The earlier software retains its Apache License, Version 2.0.
 
-The Berlin images and cameras originate from the Zip-NeRF dataset by Jonathan
-T. Barron, Ben Mildenhall, Dor Verbin, Pratul P. Srinivasan and Peter Hedman.
-Source https://jonbarron.info/zipnerf/
-Undistorted distribution https://smerf-3d.github.io/
-License https://creativecommons.org/licenses/by/4.0/
-
-The project resizes and re-encodes photos, transforms and subsets cameras,
-estimates poses, trains and quantizes Gaussian models, and renders new
-views, a cutaway, a film and an animated preview. Berlin data, media,
-models and derived experiment artifacts are shared under CC BY 4.0.
+Berlin from Zip-NeRF by Jonathan T. Barron, Ben Mildenhall, Dor Verbin,
+Pratul P. Srinivasan and Peter Hedman, via SMERF.
+https://jonbarron.info/zipnerf/ and https://smerf-3d.github.io/
+Source data under https://creativecommons.org/licenses/by/4.0/
+Photos were lens-corrected, cropped and resized. Cameras were transformed
+and grouped. Gaussian models were trained, quantized and rendered.
 See DATA.md for file boundaries and reusable credit.
+
+Full model trained with a modified LiteGS by Moore Threads, based on
+Gaussian Splatting by Inria and MPII. Changes include depth supervision,
+surface constraints, room training and joint refinement.
+https://github.com/MooreThreads/LiteGS/tree/25feb5302baa4f90000b2edfa696798d31ee6303
+See the complete Gaussian-Splatting License below in the browser bundle
+or in licenses/litegs.txt in the repository.
+
+Depth Anything 3 by ByteDance supplied estimated depth.
+https://huggingface.co/depth-anything/DA3NESTED-GIANT-LARGE-1.1
+Weights licensed under https://creativecommons.org/licenses/by-nc/4.0/
+Neither trainer sources nor pretrained weights are included.
 
 The SPZ codec follows the Niantic Labs and Adobe reference format.
 See licenses/spz.txt for the MIT notice.
 
-Original software
-=================
+Research terms
+==============
+Room to Room — Noncommercial Research License
+Copyright 2026 Pablo Thiermann
+
+Permission is granted to use, study, copy, modify, display and redistribute
+this project's original research contributions solely for noncommercial
+research and evaluation. Keep this license, the copyright notice, NOTICE
+and applicable third-party notices with copies and identify your changes.
+Commercial use requires prior written permission from the relevant rights
+holders. The work is provided as is, without warranty of any kind. To the
+extent permitted by law, the authors are not liable for claims or damages
+arising from its use.
+
+Scope
+
+These terms cover the author's contributions to the six-room experiment,
+the Full model, its renders, the new viewer integration and accompanying
+research materials. They apply only to rights held by the author.
+
+Existing rights are preserved. The earlier Room to Room software through
+commit b1f0692b4f7131e8dba4826b705187d9434cc0ff remains available under
+the Apache License 2.0 in licenses/apache-2.0.txt. Berlin source data and
+the earlier CC BY 4.0 assets retain their licenses. See DATA.md.
+
+Third-party software, data and weights retain their own terms. LiteGS is
+subject to the Gaussian-Splatting License in licenses/litegs.txt. Depth
+Anything 3 Nested Giant Large 1.1 weights use CC BY-NC 4.0. No rights to
+those components are granted by this license. See THIRD_PARTY.md.
+
+Apache License 2.0
+==================
 
                                  Apache License
                            Version 2.0, January 2004
@@ -225,6 +264,98 @@ Original software
    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
    See the License for the specific language governing permissions and
    limitations under the License.
+
+LiteGS
+======
+Gaussian-Splatting License
+
+Copyright @2023-2024 Moore Threads Technology Co., Ltd("Moore Threads"). All rights reserved. This software may contain part codes from gaussian-splatting, gaussian-splatting is licensed under the Gaussian-Splatting License. Some files of gaussian-splatting may have been modified by Moore Threads Technology Co., Ltd. Some derivative work developed by Moore Threads Technology Co., Ltd are also subject to the Gaussian-Splatting License.
+
+- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+Gaussian-Splatting License
+Inria and the Max Planck Institut for Informatik (MPII) hold all the ownership rights on the Software named gaussian-splatting.
+The Software is in the process of being registered with the Agence pour la Protection des
+Programmes (APP).
+
+The Software is still being developed by the Licensor.
+
+Licensor's goal is to allow the research community to use, test and evaluate
+the Software.
+
+1. Definitions
+Licensee means any person or entity that uses the Software and distributes
+its Work.
+
+Licensor means the owners of the Software, i.e Inria and MPII
+
+Software means the original work of authorship made available under this
+License ie gaussian-splatting.
+
+Work means the Software and any additions to or derivative works of the
+Software that are made available under this License.
+
+2. Purpose
+This license is intended to define the rights granted to the Licensee by
+Licensors under the Software.
+
+3. Rights granted
+For the above reasons Licensors have decided to distribute the Software.
+Licensors grant non-exclusive rights to use the Software for research purposes
+to research users (both academic and industrial), free of charge, without right
+to sublicense.. The Software may be used "non-commercially", i.e., for research
+and/or evaluation purposes only.
+
+Subject to the terms and conditions of this License, you are granted a
+non-exclusive, royalty-free, license to reproduce, prepare derivative works of,
+publicly display, publicly perform and distribute its Work and any resulting
+derivative works in any form.
+
+4. Limitations
+4.1 Redistribution. You may reproduce or distribute the Work only if (a) you do
+so under this License, (b) you include a complete copy of this License with
+your distribution, and (c) you retain without modification any copyright,
+patent, trademark, or attribution notices that are present in the Work.
+
+4.2 Derivative Works. You may specify that additional or different terms apply
+to the use, reproduction, and distribution of your derivative works of the Work
+("Your Terms") only if (a) Your Terms provide that the use limitation in
+Section 2 applies to your derivative works, and (b) you identify the specific
+derivative works that are subject to Your Terms. Notwithstanding Your Terms,
+this License (including the redistribution requirements in Section 3.1) will
+continue to apply to the Work itself.
+
+4.3 Any other use without of prior consent of Licensors is prohibited. Research
+users explicitly acknowledge having received from Licensors all information
+allowing to appreciate the adequacy between of the Software and their needs and
+to undertake all necessary precautions for its execution and use.
+
+4.4 The Software is provided both as a compiled library file and as source
+code. In case of using the Software for a publication or other results obtained
+through the use of the Software, users are strongly encouraged to cite the
+corresponding publications as explained in the documentation of the Software.
+
+5. Disclaimer
+THE USER CANNOT USE, EXPLOIT OR DISTRIBUTE THE SOFTWARE FOR COMMERCIAL PURPOSES
+WITHOUT PRIOR AND EXPLICIT CONSENT OF LICENSORS. YOU MUST CONTACT INRIA FOR ANY
+UNAUTHORIZED USE: stip-sophia.transfert@inria.fr . ANY SUCH ACTION WILL
+CONSTITUTE A FORGERY. THIS SOFTWARE IS PROVIDED "AS IS" WITHOUT ANY WARRANTIES
+OF ANY NATURE AND ANY EXPRESS OR IMPLIED WARRANTIES, WITH REGARDS TO COMMERCIAL
+USE, PROFESSIONNAL USE, LEGAL OR NOT, OR OTHER, OR COMMERCIALISATION OR
+ADAPTATION. UNLESS EXPLICITLY PROVIDED BY LAW, IN NO EVENT, SHALL INRIA OR THE
+AUTHOR BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
+CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE
+GOODS OR SERVICES, LOSS OF USE, DATA, OR PROFITS OR BUSINESS INTERRUPTION)
+HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT
+LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING FROM, OUT OF OR
+IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+6. Files subject to permissive licenses
+The contents of the file utils/loss_utils.py are based on publicly available code authored by Evan Su, which falls under the permissive MIT license.
+
+Title: pytorch-ssim
+Project code: https://github.com/Po-Hsun-Su/pytorch-ssim\ Copyright Evan Su, 2017
+License: https://github.com/Po-Hsun-Su/pytorch-ssim/blob/master/LICENSE.txt (MIT)
 
 SPZ reference format
 ====================

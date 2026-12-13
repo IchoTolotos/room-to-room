@@ -67,11 +67,6 @@ get(".mast").insertAdjacentHTML(
   </a>`,
 );
 
-// Keep repository-only destinations out of the visitor experience.
-get(".details .action").outerHTML =
-  '<a class="action" href="#compare">Compare with photos <span>→</span></a>';
-get('.story a[href*="docs/completion"]').remove();
-get('.references a[href*="github.com"]').outerHTML = '<a href="/about">About Pablo ↗</a>';
 get(".credits strong").innerHTML = 'Room to Room <span>by</span> <a href="/about">Pablo Thiermann</a>';
 get("main").insertAdjacentHTML(
   "beforeend",
@@ -88,7 +83,8 @@ get(".credits").insertAdjacentHTML(
 );
 
 const html = "<!doctype html>\n" + doc.documentElement.outerHTML + "\n";
-if (/github\.com\/IchoTolotos\/room-to-room|(?:href|src)="\.\//i.test(html)) {
+get('.details a[href="https://github.com/IchoTolotos/room-to-room"]');
+if (/(?:href|src)="\.\//i.test(html)) {
   throw new Error("Unexpected local link in public viewer");
 }
 writeFileSync(entry, html.replace(/[ \t]+$/gm, ""));

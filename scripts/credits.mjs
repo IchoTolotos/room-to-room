@@ -3,7 +3,9 @@ import { readFileSync, writeFileSync } from "node:fs";
 const root = new URL("../", import.meta.url);
 const notices = [
   ["Room to Room", "NOTICE"],
-  ["Original software", "LICENSE"],
+  ["Research terms", "LICENSE"],
+  ["Apache License 2.0", "licenses/apache-2.0.txt"],
+  ["LiteGS", "licenses/litegs.txt"],
   ["SPZ reference format", "licenses/spz.txt"],
   ["Spark", "node_modules/@sparkjsdev/spark/LICENSE"],
   ["Three.js", "node_modules/three/LICENSE"],

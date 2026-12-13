@@ -7,7 +7,7 @@ name = "room-to-room"
 version = "0.1.0"
 description = "Camera pose estimation and Gaussian splat training for indoor scenes."
 requires-python = ">=3.11"
-license = "Apache-2.0"
+license = "LicenseRef-RoomToRoom-Research AND Apache-2.0"
 license-files = ["LICENSE", "NOTICE", "licenses/*.txt", "THIRD_PARTY.md", "DATA.md"]
 dependencies = [
   "numpy>=2.1,<3",

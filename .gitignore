@@ -27,7 +27,6 @@ outputs/
 *.ckpt
 *.ply
 *.spz
-!viewer/public/berlin/apartment.spz
 !viewer/public/berlin/light.spz
 /datasets
 test-results/

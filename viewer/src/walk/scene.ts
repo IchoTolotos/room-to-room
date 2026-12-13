@@ -238,10 +238,20 @@ function stepGlide(rig: Rig, glide: Glide, time: number): boolean {
 }
 
 /** Downloads the model once: the renderer and the walkable-area worker both read these bytes. */
-async function fetchModel(url: string, signal: AbortSignal): Promise<ArrayBuffer> {
-  const response = await fetch(url, { signal });
-  if (!response.ok) throw new Error(`Model download failed with HTTP ${response.status}`);
-  return response.arrayBuffer();
+async function fetchModel({ urls, bytes, signal }: SceneInput): Promise<ArrayBuffer> {
+  // Large SPZs are split at byte boundaries to keep static assets small enough for Git.
+  // The decoder needs the original gzip stream, in manifest order.
+  const parts = await Promise.all(
+    urls.map(async (url) => {
+      const response = await fetch(url, { signal });
+      if (!response.ok) throw new Error(`Model download failed with HTTP ${response.status}`);
+      return response.blob();
+    }),
+  );
+  signal.throwIfAborted();
+  const model = new Blob(parts);
+  if (model.size !== bytes) throw new Error(`Expected ${bytes} model bytes, received ${model.size}`);
+  return model.arrayBuffer();
 }
 
 /**
@@ -362,7 +372,8 @@ type SceneInput = {
   canvas: HTMLCanvasElement;
   /** Aborting stops startup: the download, the walkable-area worker and anything already built. */
   signal: AbortSignal;
-  url: string;
+  urls: string[];
+  bytes: number;
   startPose: ScanViewerPose | null;
   startFov?: number;
   trimFringe?: boolean;
@@ -449,7 +460,7 @@ export async function startScene(input: SceneInput): Promise<SceneHandle> {
   const [THREE, spark, file] = await Promise.all([
     import("three"),
     import("@sparkjsdev/spark"),
-    fetchModel(input.url, input.signal),
+    fetchModel(input),
   ]);
   // Left before the model arrived: no renderer, no WebGL context on a detached canvas.
   input.signal.throwIfAborted();

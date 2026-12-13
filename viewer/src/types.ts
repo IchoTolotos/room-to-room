@@ -13,4 +13,5 @@ export type Guide = {
   matches: Match[];
   means: Results;
   models: Record<Model, Run>;
+  files: Record<Quality, string[]>;
 };

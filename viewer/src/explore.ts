@@ -207,14 +207,13 @@ export function explore(guide: Guide) {
     try {
       const { startScene } = await import("./walk/scene");
       signal.throwIfAborted();
-      const url = local
-        ? URL.createObjectURL(local.file)
-        : berlin((key === "full" ? "apartment" : "light") + ".spz");
-      if (local) signal.addEventListener("abort", () => URL.revokeObjectURL(url), { once: true });
+      const localUrl = local && URL.createObjectURL(local.file);
+      if (localUrl) signal.addEventListener("abort", () => URL.revokeObjectURL(localUrl), { once: true });
       const handle = await startScene({
         canvas,
         signal,
-        url,
+        urls: localUrl ? [localUrl] : guide.files[key].map(berlin),
+        bytes: local ? local.file.size : guide.models[key].bytes,
         startPose: viewpoint.pose,
         startFov: viewpoint.fov,
         floorPlan: local ? undefined : "berlin",

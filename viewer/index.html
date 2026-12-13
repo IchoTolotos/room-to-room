@@ -29,7 +29,7 @@
       <main>
         <section id="explore" aria-label="Explore the apartment">
           <div class="opening">
-            <div class="eyebrow"><i data-icon="star"></i>3D Gaussian splatting</div>
+            <div class="eyebrow"><i data-icon="star"></i>Noncommercial research</div>
             <h1 aria-label="Berlin Apartment" data-print="BERLIN/APARTMENT">Berlin Apartment</h1>
           </div>
           <div class="gallery">
@@ -58,7 +58,7 @@
                   </button>
                   <div id="quality" hidden>
                     <span class="small-caps">Model quality</span>
-                    <button data-quality="full">Full detail <small>34.5 MB</small></button>
+                    <button data-quality="full">Full detail <small>139 MB</small></button>
                     <button data-quality="uniform">Light <small>10.8 MB</small></button>
                   </div>
                 </div>
@@ -110,8 +110,8 @@
           </div>
           <div class="details">
             <p class="intro">
-              I rebuilt this apartment from 1,416 photos. Walk through it, find the cameras and see how the
-              model handles a view it never saw.
+              I trained six rooms separately in LiteGS, then joined them using 1,416 photos of a Berlin
+              apartment. Try walking through a doorway.
             </p>
             <dl class="facts">
               <div>
@@ -120,7 +120,7 @@
               </div>
               <div>
                 <dt>Gaussians</dt>
-                <dd>1,921,429</dd>
+                <dd>7,842,077</dd>
               </div>
               <div>
                 <dt>Test photos</dt>
@@ -161,14 +161,13 @@
             <div class="story">
               <h3>One room at a time</h3>
               <p>
-                A wall is a pretty good way to hide half an apartment. When you round a corner, the camera
-                loses the objects it was tracking. I wanted to know how much overlap it would take to put the
-                rooms back together.
+                I trained each room separately. Cutting the models at the walls left holes in the door frames.
+                I kept an overlap and trained the apartment together for another 30 passes.
               </p>
               <p>
-                I split the Berlin capture into six groups and gave neighbouring groups 24 photos in common.
-                All six joined. When I used a single set of reference photos across the apartment, only two
-                groups connected.
+                In a separate camera test, I split the capture into six groups with 24 photos shared between
+                neighbours. All six joined. When I used a single set of reference photos across the apartment,
+                only two groups connected.
               </p>
               <a class="action" href="#cameras" data-filter="linked">Inspect the camera map <span>→</span></a>
               <h3>Which photos would you keep?</h3>
@@ -186,7 +185,7 @@
               <p>
                 In an earlier experiment I gave World Labs Chisel a set of masked views. In one, a jacket on
                 the floor came back as a tube. The colour and the stripe were right. When I trained on those
-                views, the wrong shape stayed in the room.
+                views, the wrong shape stayed in the room. I used only real photographs for Berlin.
               </p>
               <p>
                 Here’s a smaller experiment you can inspect. I marked a patch in 3D around the electric guitar
@@ -388,11 +387,15 @@
         Berlin apartment to train a 3D Gaussian splat and kept 95 others for comparison.
       </p>
       <p>
-        For Full detail I estimated depth from the photos with Depth Anything V2 Small. The film shows my
-        first version, trained on photos alone. Light uses 512 photos for a smaller download.
+        Full detail is for noncommercial research and evaluation. I corrected the lens distortion, estimated
+        surfaces with Depth Anything 3 and trained six overlapping rooms in LiteGS. I then refined the whole
+        apartment together. Light, the film and the cutaway come from earlier gsplat runs.
       </p>
       <div class="downloads">
-        <a href="./berlin/apartment.spz" download><i data-icon="download"></i> Full SPZ · 34.5 MB</a
+        <a
+          href="https://github.com/IchoTolotos/room-to-room/releases/download/berlin-six-rooms-v1/scene.spz"
+          download
+          ><i data-icon="download"></i> Full SPZ · 139 MB</a
         ><a href="./berlin/light.spz" download><i data-icon="download"></i> Light SPZ · 10.8 MB</a>
       </div>
       <details class="own">
@@ -410,17 +413,29 @@
       </details>
       <h3>How to read the map</h3>
       <p>
-        The map is a slice through the model. Each dot marks a published camera position. Filter the dots to
-        inspect two sampling strategies or see which cameras registered in a separate alignment experiment.
+        The map is a slice through the original reconstruction. Each dot marks a published camera position.
+        Filter the dots to inspect two sampling strategies or see which cameras registered in a separate
+        alignment experiment.
       </p>
       <h3>Credits</h3>
       <p>
-        Reconstruction and viewer by Pablo Thiermann. Built with gsplat, Three.js and Spark. Based on the
+        Reconstruction and viewer by Pablo Thiermann. Rendered with Three.js and Spark. Based on the
         <a href="https://jonbarron.info/zipnerf/" target="_blank" rel="noreferrer">Zip-NeRF</a> Berlin dataset
         by Barron et al., via
-        <a href="https://smerf-3d.github.io/" target="_blank" rel="noreferrer">SMERF</a>. The resized photos,
-        models, renders and camera data are shared under
+        <a href="https://smerf-3d.github.io/" target="_blank" rel="noreferrer">SMERF</a>. The source photos
+        and calibration are available under
         <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>.
+      </p>
+      <p>
+        <a href="https://github.com/MooreThreads/LiteGS" target="_blank" rel="noreferrer">LiteGS</a> by Moore
+        Threads is for research and evaluation. The
+        <a
+          href="https://huggingface.co/depth-anything/DA3NESTED-GIANT-LARGE-1.1"
+          target="_blank"
+          rel="noreferrer"
+          >Depth Anything 3 weights</a
+        >
+        use CC BY-NC 4.0. Full detail and its renders are shared for noncommercial research only.
       </p>
       <div class="references">
         <a href="https://github.com/IchoTolotos/room-to-room" target="_blank" rel="noreferrer"
@@ -476,12 +491,14 @@
         <tbody id="results"></tbody>
       </table>
       <p>
-        Full detail adds points from estimated depth and uses twice as many training steps. The two 512-photo
-        runs start from the same sparse points and differ in how I picked the photos.
+        Full detail uses wider, lens-corrected photos and 117,297 training steps across the six rooms and the
+        combined scene. The two 512-photo runs differ only in photo selection. I used the 95 held-out views to
+        check revisions, so these are validation scores.
       </p>
       <p>
-        Scores use the exported SPZ rendered with gsplat, before JPEG encoding. The browser uses a different
-        rasterizer. All camera poses came from the published calibration, which includes the test views.
+        Scores compare the exported models with the same central 1,600 × 912 crop before JPEG encoding. The
+        browser uses a different rasterizer. All camera poses came from the published calibration, which
+        includes the test views.
       </p>
     </dialog>
     <noscript

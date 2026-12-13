@@ -51,7 +51,7 @@ The [single-file builder](../scripts/portable.mjs) embeds the named assets in `o
 | [reconstruction](../reconstruction) | Camera conventions, group planning, pose graph and frame selection. |
 | [viewer/src](../viewer/src) | Maps, comparison, cutaway, gallery and local file handling. |
 | [viewer/src/walk](../viewer/src/walk) | Spark renderer, controls, Berlin floor plan and wall detection for imported scans. |
-| [viewer/public/berlin](../viewer/public/berlin) | [Berlin assets](../DATA.md). Rebuild these in a fresh directory using the [showcase recipe](berlin.md#make-the-walkthrough). |
+| [viewer/public/berlin](../viewer/public/berlin) | [Berlin assets](../DATA.md). See [Full](six-rooms.md) and the [gsplat baseline](berlin.md#make-the-walkthrough). |
 | [experiments](../experiments) | Dataset-specific recipes, frozen evidence and the desk simulation. |
 
 ## Check the Python package
@@ -88,4 +88,4 @@ Both Berlin models use the same [floor plan](../viewer/src/walk/berlin.ts). I tr
 
 For imported scans, a worker estimates the floor and looks for walls across three height bands. Gaps in sparse scans can fool it. If the worker can’t establish an enclosed walking area, you can still turn and switch cameras.
 
-The phone fixture uses depth proxies, and surface locking has numerical tests only. The [Berlin notebook](berlin.md) describes the calibration, budgets, failure cases and limits on comparisons.
+The phone fixture uses depth proxies. The [six-room experiment](six-rooms.md) uses estimated depth. The [Berlin notebook](berlin.md) describes the calibration, budgets, failure cases and limits on comparisons.

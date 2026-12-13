@@ -35,6 +35,11 @@ for (const viewport of dimensions)
     await expect(
       page.getByRole("dialog", { name: "Berlin Apartment" }).getByRole("link", { name: "CC BY 4.0" }),
     ).toHaveAttribute("href", license);
+    await expect(page.getByRole("link", { name: /Full SPZ/ })).toHaveAttribute(
+      "href",
+      /berlin-six-rooms-v1\/scene\.spz$/,
+    );
+    await expect(page.getByRole("dialog")).toContainText("noncommercial research");
     await button("Close notes").click();
     await link("Camera map").click();
     const subset = page.getByRole("combobox", { name: "Camera selection" });
@@ -64,7 +69,7 @@ for (const viewport of dimensions)
 
     await link("Compare").click();
     await expect(page.getByRole("img", { name: "Living room · Full render" })).toBeVisible();
-    await expect(page.getByText("25.79 dB")).toBeVisible();
+    await expect(page.getByText("26.64 dB")).toBeVisible();
     const wipe = page.getByRole("slider", { name: "Photograph coverage" });
     await wipe.press("End");
     await expect(wipe).toHaveValue("100");
@@ -75,11 +80,11 @@ for (const viewport of dimensions)
     expect(Number(await wipe.inputValue())).toBeCloseTo(55, 0);
     await button("Previous comparison").click();
     await expect(page.getByText("Behind the door", { exact: true })).toBeVisible();
-    await expect(page.getByText("18.53 dB")).toBeVisible();
+    await expect(page.getByText("19.40 dB")).toBeVisible();
     await page.getByRole("combobox", { name: "Compare model" }).selectOption("selected");
     await expect(page.getByRole("img", { name: "Behind the door · Coverage render" })).toBeVisible();
     await button("How the scores work").click();
-    await expect(page.getByRole("cell", { name: "27.06 dB" })).toBeVisible();
+    await expect(page.getByRole("cell", { name: "27.10 dB" })).toBeVisible();
     await page.keyboard.press("Escape");
     await page.goBack();
     await expect(subset).toHaveValue("held");
@@ -90,7 +95,7 @@ for (const viewport of dimensions)
 test("play the local 21 second film without a model download", async ({ page }) => {
   const models: string[] = [];
   page.on("request", (req) => {
-    if (req.url().endsWith(".spz")) models.push(req.url());
+    if (req.url().includes(".spz")) models.push(req.url());
   });
   await page.goto("/");
   await page.getByRole("button", { name: /Play film/ }).click();
@@ -111,11 +116,11 @@ test("cancelling startup releases the canvas, then a missing model has a visible
   const waiting = new Promise<void>((ok) => {
     resume = ok;
   });
-  await page.route("**/*.spz", async (route) => {
+  await page.route("**/*.spz.2", async (route) => {
     await waiting;
     await route.fulfill({ status: 404 });
   });
-  const requested = page.waitForRequest("**/*.spz");
+  const requested = page.waitForRequest("**/*.spz.2");
   await enter.click();
   await requested;
   await page.getByRole("button", { name: "Cancel" }).click();
@@ -130,7 +135,7 @@ test("cancelling startup releases the canvas, then a missing model has a visible
 test("rotate the miniature and follow the field notes without entering WebGL", async ({ page }) => {
   const models: string[] = [];
   page.on("request", (req) => {
-    if (req.url().endsWith(".spz")) models.push(req.url());
+    if (req.url().includes(".spz")) models.push(req.url());
   });
   await page.goto("/");
   const model = page.getByRole("slider", { name: "Rotate the apartment cutaway" });

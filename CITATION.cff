@@ -6,7 +6,7 @@ authors:
   - family-names: "Thiermann"
     given-names: "Pablo"
 repository-code: "https://github.com/IchoTolotos/room-to-room"
-license: Apache-2.0
+license-url: "https://github.com/IchoTolotos/room-to-room/blob/main/LICENSE"
 keywords:
   - Gaussian splatting
   - structure from motion

@@ -1,20 +1,29 @@
 Room to Room
 Copyright 2026 Pablo Thiermann and contributors
 
-Original software is licensed under the Apache License, Version 2.0.
-See LICENSE for the full text and THIRD_PARTY.md for dependency notices.
+The six-room reconstruction and new research materials are for
+noncommercial research and evaluation only. See LICENSE for scope.
+The earlier software retains its Apache License, Version 2.0.
 
-The Berlin images and cameras originate from the Zip-NeRF dataset by Jonathan
-T. Barron, Ben Mildenhall, Dor Verbin, Pratul P. Srinivasan and Peter Hedman.
-Source https://jonbarron.info/zipnerf/
-Undistorted distribution https://smerf-3d.github.io/
-License https://creativecommons.org/licenses/by/4.0/
-
-The project resizes and re-encodes photos, transforms and subsets cameras,
-estimates poses, trains and quantizes Gaussian models, and renders new
-views, a cutaway, a film and an animated preview. Berlin data, media,
-models and derived experiment artifacts are shared under CC BY 4.0.
+Berlin from Zip-NeRF by Jonathan T. Barron, Ben Mildenhall, Dor Verbin,
+Pratul P. Srinivasan and Peter Hedman, via SMERF.
+https://jonbarron.info/zipnerf/ and https://smerf-3d.github.io/
+Source data under https://creativecommons.org/licenses/by/4.0/
+Photos were lens-corrected, cropped and resized. Cameras were transformed
+and grouped. Gaussian models were trained, quantized and rendered.
 See DATA.md for file boundaries and reusable credit.
+
+Full model trained with a modified LiteGS by Moore Threads, based on
+Gaussian Splatting by Inria and MPII. Changes include depth supervision,
+surface constraints, room training and joint refinement.
+https://github.com/MooreThreads/LiteGS/tree/25feb5302baa4f90000b2edfa696798d31ee6303
+See the complete Gaussian-Splatting License below in the browser bundle
+or in licenses/litegs.txt in the repository.
+
+Depth Anything 3 by ByteDance supplied estimated depth.
+https://huggingface.co/depth-anything/DA3NESTED-GIANT-LARGE-1.1
+Weights licensed under https://creativecommons.org/licenses/by-nc/4.0/
+Neither trainer sources nor pretrained weights are included.
 
 The SPZ codec follows the Niantic Labs and Adobe reference format.
 See licenses/spz.txt for the MIT notice.

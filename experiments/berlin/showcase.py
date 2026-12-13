@@ -237,7 +237,12 @@ def showcase(bundle, full, uniform, selected, posters, sequence, film, results, 
     shutil.copyfile(film, out / "walkthrough.mp4")
     save(
         out / "index.json",
-        dict(rooms=gallery(out, posters), models=stats, **match_photos(out, bundle, models)),
+        dict(
+            rooms=gallery(out, posters),
+            models=stats,
+            files=dict(full=["apartment.spz"], uniform=["light.spz"]),
+            **match_photos(out, bundle, models),
+        ),
     )
     map_data(bundle, results, out)
     build_masks(sequence, out / "completion")

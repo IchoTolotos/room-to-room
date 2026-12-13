@@ -1,8 +1,8 @@
 {
   "name": "room-to-room",
   "version": "0.1.0",
-  "license": "Apache-2.0",
-  "description": "WebGL viewer for 3D Gaussian splats of indoor scenes.",
+  "license": "SEE LICENSE IN LICENSE",
+  "description": "Noncommercial research on indoor Gaussian splatting with LiteGS, Depth Anything 3 and gsplat.",
   "homepage": "https://www.pablothiermann.com/room-to-room",
   "private": true,
   "type": "module",

@@ -35,8 +35,9 @@ const paths = [
   "berlin/cameras/section.webp",
   "berlin/cameras/cutaway.bin",
   "berlin/completion/patch.json",
-  "berlin/light.spz",
-  "berlin/apartment.spz",
+  ...Object.values(content.files)
+    .flat()
+    .map((file) => "berlin/" + file),
   "berlin/walkthrough.mp4",
 ];
 for (const { name } of JSON.parse(read("berlin/completion/patch.json")))
@@ -61,8 +62,9 @@ const types = {
   ".txt": "text/plain;charset=utf-8",
 };
 const data = paths.map((path) => {
-  assert(/^[a-z0-9/-]+\.[a-z0-9]+$/.test(path) && types[extname(path)], "Unexpected asset path");
-  return `<script type="application/octet-stream" id="asset:${path}" data-mime="${types[extname(path)]}">${read(path).toString("base64")}</script>`;
+  const mime = types[extname(path.replace(/\.spz\.\d+$/, ".spz"))];
+  assert(/^[a-z0-9/-]+\.[a-z0-9]+(?:\.\d+)?$/.test(path) && mime, "Unexpected asset path");
+  return `<script type="application/octet-stream" id="asset:${path}" data-mime="${mime}">${read(path).toString("base64")}</script>`;
 });
 const html = readFileSync("viewer/index.html", "utf8")
   .replace('<link rel="preload" as="image" href="./berlin/rooms/living.jpg" />', "")
