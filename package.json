@@ -11,6 +11,7 @@
   "scripts": {
     "dev": "vite viewer",
     "build": "vite build viewer",
+    "build:portfolio": "vite build viewer --base=/room-to-room/ && node scripts/portfolio.mjs",
     "preview": "vite preview viewer",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",

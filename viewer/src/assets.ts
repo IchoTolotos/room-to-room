@@ -2,7 +2,7 @@
 const urls = new Map<string, string>();
 
 export function localFile(path: string): string {
-  if (import.meta.env.MODE !== "portable") return "./" + path;
+  if (import.meta.env.MODE !== "portable") return import.meta.env.BASE_URL + path;
   const cached = urls.get(path);
   if (cached) return cached;
   const tag = document.getElementById("asset:" + path);

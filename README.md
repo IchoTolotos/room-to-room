@@ -2,7 +2,9 @@
 
 **A walkable Gaussian reconstruction of a Berlin apartment, with the cameras, experiments and failures left in.**
 
-[![A moving view through the living room, rendered from the trained Gaussians](docs/living.webp)](viewer/public/berlin/walkthrough.mp4)
+[**Walk through the apartment**](https://www.pablothiermann.com/room-to-room) · [Explore the camera map](https://www.pablothiermann.com/room-to-room#cameras) · [Compare photos and renders](https://www.pablothiermann.com/room-to-room#compare)
+
+[![A moving view through the living room, rendered from the trained Gaussians](docs/living.webp)](https://www.pablothiermann.com/room-to-room)
 
 [21-second film](viewer/public/berlin/walkthrough.mp4) · [Full scene, 34.6 MB](viewer/public/berlin/apartment.spz) · [Light scene, 10.8 MB](viewer/public/berlin/light.spz) · [Data credits](DATA.md)
 
@@ -29,6 +31,8 @@ Open the local address printed by Vite.
 - **About** lets you open a local `scene.spz` with its `scene.json`. The files stay in the browser.
 
 For a double-clickable copy, run `npm run portable` and open `outputs/room-to-room.html`. It includes both models, film, images, code and licenses in one offline file. For a static directory, use `npm run build`. Serve `viewer/dist` over HTTP with `npm run preview` to check it locally.
+
+For the hosted portfolio edition, run `npm run build:portfolio` and serve the contents of `viewer/dist` under `/room-to-room/`, with its index at `/room-to-room`. This edition links back to the portfolio and keeps the model downloads, data credits and licenses together.
 
 ## Reconstruct a scene on the CPU
 
