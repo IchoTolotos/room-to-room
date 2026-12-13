@@ -8,7 +8,7 @@ import type { ScanViewerPose } from "../../../reconstruction/types";
 import { frameLoop } from "./frame-loop";
 import { attachViewerControls, type ViewerMotion } from "./controls";
 import { berlinFloor } from "./berlin";
-import { easeInOut, glideSeconds, levelStep, MIN_WALK_METRES, type Vec3, Walk } from "./walk";
+import { easeInOut, glideSeconds, levelStep, type Vec3, Walk } from "./walk";
 import type { UpAxis, WalkableFailure } from "./walkable-area";
 import WalkableWorker from "./walkable-area-worker?worker&inline";
 import type { WalkableRequest, WalkableResponse } from "./walkable-area-worker";
@@ -77,7 +77,7 @@ function placeRig(
   if (pose.coordinate_system === "rdf") rig.quaternion.multiply(new THREE.Quaternion(1, 0, 0, 0));
 }
 
-function createRenderer(THREE: Three, canvas: HTMLCanvasElement): InstanceType<Three["WebGLRenderer"]> {
+function createRenderer(THREE: Three, canvas: HTMLCanvasElement) {
   const gl = canvas.getContext("webgl2", { antialias: false, alpha: false });
   if (!gl || !gl.getExtension("EXT_color_buffer_float")) {
     throw new Error("This viewer needs WebGL 2 with floating-point render targets.");
@@ -90,7 +90,7 @@ function createRenderer(THREE: Three, canvas: HTMLCanvasElement): InstanceType<T
       deviceMemory: (navigator as { deviceMemory?: number }).deviceMemory,
     }),
   );
-  return renderer;
+  return { renderer, gl };
 }
 
 /** How far the view turns per dragged pixel, in radians. */
@@ -144,7 +144,7 @@ function rigMotion(
   invalidate: () => void,
   onFirstWalk?: (input: "touch" | "mouse") => void,
 ): ViewerMotion {
-  const { rig, camera, model } = stage;
+  const { rig, camera } = stage;
   const walk = (): Walk | null => stage.walk;
   let walked = false;
   const moveTo = (target: InstanceType<Three["Vector3"]>): void => {
@@ -193,20 +193,10 @@ function rigMotion(
       if (!area) return;
       rig.updateMatrixWorld(true);
       ray.setFromCamera(new THREE.Vector2(x, y), camera);
-      // The surface under the tap: Spark tests the ray against opaque splats only; skip any stray
-      // splat right in front of the lens so invisible floaters never block a click into the room.
+      // A render primitive can intersect a ray even when nearly invisible. Navigation
+      // uses the floor and walls alone, independent of splat density or opacity.
       const origin = ray.ray.origin;
-      const hit = ray
-        .intersectObject(model, false)
-        .find(
-          (candidate) =>
-            Math.hypot(
-              candidate.point.x - origin.x,
-              candidate.point.y - origin.y,
-              candidate.point.z - origin.z,
-            ) >= MIN_WALK_METRES,
-        );
-      const target = area.target(toVec3(origin), toVec3(ray.ray.direction), hit ? toVec3(hit.point) : null);
+      const target = area.target(toVec3(origin), toVec3(ray.ray.direction));
       if (!target) return;
       const from = toVec3(rig.position);
       invalidate();
@@ -238,20 +228,14 @@ function stepGlide(rig: Rig, glide: Glide, time: number): boolean {
 }
 
 /** Downloads the model once: the renderer and the walkable-area worker both read these bytes. */
-async function fetchModel({ urls, bytes, signal }: SceneInput): Promise<ArrayBuffer> {
-  // Large SPZs are split at byte boundaries to keep static assets small enough for Git.
-  // The decoder needs the original gzip stream, in manifest order.
-  const parts = await Promise.all(
-    urls.map(async (url) => {
-      const response = await fetch(url, { signal });
-      if (!response.ok) throw new Error(`Model download failed with HTTP ${response.status}`);
-      return response.blob();
-    }),
-  );
+async function fetchModel({ url, bytes, signal }: SceneInput): Promise<ArrayBuffer> {
+  const response = await fetch(url, { signal });
+  if (!response.ok) throw new Error(`Model download failed with HTTP ${response.status}`);
+  const model = await response.arrayBuffer();
   signal.throwIfAborted();
-  const model = new Blob(parts);
-  if (model.size !== bytes) throw new Error(`Expected ${bytes} model bytes, received ${model.size}`);
-  return model.arrayBuffer();
+  if (model.byteLength !== bytes)
+    throw new Error(`Expected ${bytes} model bytes, received ${model.byteLength}`);
+  return model;
 }
 
 /**
@@ -372,7 +356,7 @@ type SceneInput = {
   canvas: HTMLCanvasElement;
   /** Aborting stops startup: the download, the walkable-area worker and anything already built. */
   signal: AbortSignal;
-  urls: string[];
+  url: string;
   bytes: number;
   startPose: ScanViewerPose | null;
   startFov?: number;
@@ -386,6 +370,7 @@ type SceneInput = {
 };
 
 type Renderers = {
+  gl: WebGL2RenderingContext;
   renderer: InstanceType<Three["WebGLRenderer"]>;
   scene: InstanceType<Three["Scene"]>;
   camera: Camera;
@@ -395,7 +380,7 @@ type Renderers = {
 
 /** The renderer, scene and camera rig, before any model. */
 function createStage(THREE: Three, spark: Spark, canvas: HTMLCanvasElement): Renderers {
-  const renderer = createRenderer(THREE, canvas);
+  const { renderer, gl } = createRenderer(THREE, canvas);
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(WIDEST_FOV, 1, 0.05, 200);
   const rig = new THREE.Group();
@@ -403,7 +388,7 @@ function createStage(THREE: Three, spark: Spark, canvas: HTMLCanvasElement): Ren
   scene.add(rig);
   const sparkRenderer = new spark.SparkRenderer({ renderer });
   scene.add(sparkRenderer);
-  return { renderer, scene, camera, rig, sparkRenderer };
+  return { renderer, gl, scene, camera, rig, sparkRenderer };
 }
 
 /**
@@ -464,22 +449,33 @@ export async function startScene(input: SceneInput): Promise<SceneHandle> {
   ]);
   // Left before the model arrived: no renderer, no WebGL context on a detached canvas.
   input.signal.throwIfAborted();
-  const { renderer, scene, camera, rig, sparkRenderer } = createStage(THREE, spark, input.canvas);
+  const { renderer, gl, scene, camera, rig, sparkRenderer } = createStage(THREE, spark, input.canvas);
   // A copy for the worker: Spark may hand its bytes on to its own workers.
   const workerFile = input.floorPlan === "berlin" ? null : file.slice(0);
   const model = new spark.SplatMesh({
     fileBytes: file,
     fileType: spark.SplatFileType.SPZ,
-    minRaycastOpacity: 0.5,
+    raycastable: false,
   });
   scene.add(model);
   const stage: Stage = { rig, camera, model, walk: null, glide: null };
+  // Let input and the glide clock advance even on a slow GPU. Only submit the latest
+  // pose once the previous draw finishes, so stale frames cannot queue up on a tap.
+  let pending: WebGLSync | null = null;
+  function draw() {
+    renderer.render(scene, camera);
+    pending = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+  }
   let elapsed = 0;
   const loop = frameLoop((seconds): boolean => {
     elapsed += seconds * 1000;
     controls.tick(seconds);
     if (stage.glide && !stepGlide(rig, stage.glide, elapsed)) stage.glide = null;
-    renderer.render(scene, camera);
+    if (pending) {
+      if (gl.clientWaitSync(pending, 0, 0) === gl.TIMEOUT_EXPIRED) return true;
+      gl.deleteSync(pending);
+    }
+    draw();
     return controls.moving || stage.glide !== null;
   });
   sparkRenderer.onDirty = loop.invalidate;
@@ -496,6 +492,7 @@ export async function startScene(input: SceneInput): Promise<SceneHandle> {
     controls.detach();
     observer.disconnect();
     loop.setRunning(false);
+    if (pending) gl.deleteSync(pending);
     model.dispose();
     sparkRenderer.dispose();
     renderer.dispose();
@@ -509,7 +506,7 @@ export async function startScene(input: SceneInput): Promise<SceneHandle> {
       withTimeout(sparkRenderer.update({ scene, camera }), MODEL_DECODE_TIMEOUT_MS, "Initial sort timed out"),
       input.signal,
     );
-    renderer.render(scene, camera);
+    draw();
   } catch (error) {
     dispose();
     throw error;

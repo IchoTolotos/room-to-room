@@ -59,23 +59,22 @@ test("sliding into the hallway wall stops before the bedroom", async ({ page }) 
   await expect.poll(() => errorToPoster(page, "hall"), { timeout: 30_000 }).toBeLessThan(22);
 });
 
-for (const variant of ["Light", "Full detail"])
+for (const variant of ["Light", "Detail"])
   test(`walk with the real ${variant} model`, async ({ page }) => {
-    // With 7.8M splats a single SwiftShader screenshot can take over a minute.
-    const full = variant === "Full detail";
-    test.setTimeout(full ? 420_000 : 180_000);
+    test.setTimeout(240_000);
+    const models: string[] = [];
+    page.on("request", (r) => {
+      if (r.url().includes(".spz")) models.push(new URL(r.url()).pathname);
+    });
     const errors: string[] = [];
     page.on("pageerror", (error) => errors.push(error.message));
     await page.setViewportSize({ width: 896, height: 504 });
     await page.goto("/");
-    await page.getByRole("button", { name: /Model quality/ }).click();
-    await page.getByRole("button", { name: new RegExp("^" + variant) }).click();
-    const loaded = page.waitForResponse(
-      (r) => r.url().endsWith(variant === "Light" ? "/light.spz" : "/six-rooms-340f1389.spz.3"),
-      { timeout: 45_000 },
-    );
+    if (variant === "Detail") {
+      await page.getByRole("button", { name: /Model quality/ }).click();
+      await page.getByRole("button", { name: "Detail 19.9 MB" }).click();
+    }
     await page.getByRole("button", { name: "Explore in 3D" }).click();
-    expect((await loaded).ok()).toBe(true);
     const canvas = page.locator("#stage canvas");
     await expect(page.getByRole("button", { name: "Exit 3D" })).toBeVisible({ timeout: 110_000 });
     await expect(canvas).toBeFocused();
@@ -83,9 +82,7 @@ for (const variant of ["Light", "Full detail"])
     expect(await errorToPoster(page, "living")).toBeLessThan(22);
     await page.getByRole("button", { name: "Dining table", exact: true }).click();
     await expect(canvas).toBeFocused();
-    await expect
-      .poll(() => errorToPoster(page, "dining"), { timeout: full ? 180_000 : 40_000 })
-      .toBeLessThan(22);
+    await expect.poll(() => errorToPoster(page, "dining"), { timeout: 60_000 }).toBeLessThan(22);
     expect(await errorToPoster(page, "living")).toBeGreaterThan(28);
     if (variant === "Light") {
       await page.mouse.move(350, 218);
@@ -95,7 +92,13 @@ for (const variant of ["Light", "Full detail"])
       await expect.poll(() => errorToPoster(page, "dining"), { timeout: 30_000 }).toBeGreaterThan(27);
       await page.getByRole("button", { name: "Reset viewpoint" }).click();
       await expect.poll(() => errorToPoster(page, "dining"), { timeout: 30_000 }).toBeLessThan(22);
+      // SwiftShader redraws and sorts several full frames during the glide.
+      await canvas.click({ position: { x: 448, y: 275 } });
+      await expect.poll(() => errorToPoster(page, "dining"), { timeout: 100_000 }).toBeGreaterThan(27);
     }
+    expect(models).toEqual([
+      variant === "Light" ? "/berlin/light-49aa007e.spz" : "/berlin/detail-ed081423.spz",
+    ]);
     await page.keyboard.press("Escape");
     await expect(canvas).toHaveCount(0);
     expect(errors).toEqual([]);
@@ -112,7 +115,7 @@ test("open a local SPZ and its scene cameras without uploading them", async ({ p
   await page.goto("/");
   await page.getByRole("button", { name: "About the project" }).click();
   await page.getByText("Open your own reconstruction").click();
-  await page.getByLabel("scene.spz").setInputFiles("viewer/public/berlin/light.spz");
+  await page.getByLabel("scene.spz").setInputFiles("viewer/public/berlin/light-49aa007e.spz");
   const calibration = page.getByLabel("scene.json");
   await calibration.setInputFiles({
     name: "scene.json",
@@ -148,7 +151,7 @@ test("open the actual held-out camera in the Light model and return to the same 
   await expect(page.getByRole("button", { name: "Exit 3D" })).toBeVisible({ timeout: 90000 });
   await expect(page.locator("#shot-title")).toHaveText("Photo 0191");
   await expect
-    .poll(() => referenceError(page, "./berlin/matches/191-uniform.jpg"), { timeout: 30000 })
+    .poll(() => referenceError(page, "./berlin/matches/191-full.jpg"), { timeout: 30000 })
     .toBeLessThan(22);
   await page.goBack();
   await expect(page.locator("#stage canvas")).toHaveCount(0);

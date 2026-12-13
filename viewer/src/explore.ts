@@ -10,15 +10,15 @@ function qualityMenu(guide: Guide) {
   const button = el("#choose");
   const menu = el("#quality");
   const choices = menu.querySelectorAll<HTMLButtonElement>("[data-quality]");
-  let value: Quality = matchMedia("(max-width: 760px), (pointer:coarse)").matches ? "uniform" : "full";
+  let value: Quality = "light";
   function open(visible: boolean) {
     button.setAttribute("aria-expanded", String(visible));
     menu.hidden = !visible;
   }
   function choose(key: Quality) {
     value = key;
-    const label = key === "full" ? "Full detail" : "Light";
-    const size = (guide.models[value].bytes / 1e6).toFixed(1);
+    const label = key === "detail" ? "Detail" : "Light";
+    const size = (guide.walk[value].bytes / 1e6).toFixed(1);
     button.title = `Model quality · ${label} (${size} MB)`;
     button.setAttribute("aria-label", button.title);
     for (const choice of choices)
@@ -202,7 +202,7 @@ export function explore(guide: Guide) {
     stage.replaceChildren(canvas);
     status.textContent = local
       ? "Opening local scene…"
-      : `Loading ${key === "full" ? "full" : "light"} model · ${(guide.models[key].bytes / 1e6).toFixed(1)} MB`;
+      : `Loading ${key} model · ${(guide.walk[key].bytes / 1e6).toFixed(1)} MB`;
     el("#cancel").focus({ preventScroll: true });
     try {
       const { startScene } = await import("./walk/scene");
@@ -212,8 +212,8 @@ export function explore(guide: Guide) {
       const handle = await startScene({
         canvas,
         signal,
-        urls: localUrl ? [localUrl] : guide.files[key].map(berlin),
-        bytes: local ? local.file.size : guide.models[key].bytes,
+        url: localUrl ?? berlin(guide.walk[key].file),
+        bytes: local ? local.file.size : guide.walk[key].bytes,
         startPose: viewpoint.pose,
         startFov: viewpoint.fov,
         floorPlan: local ? undefined : "berlin",

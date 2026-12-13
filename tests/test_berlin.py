@@ -87,28 +87,22 @@ def test_six_room_training_uses_every_training_camera_and_no_validation_cameras(
     assert len(set().union(*groups.values())) == 1416
 
 
-@pytest.mark.parametrize("run", ["rooms", "uniform"])
-def test_shipped_model_hash_and_header_match_the_run(run, tmp_path):
-    if run == "rooms":
-        model = tmp_path / "scene.spz"
-        rooms.export(model)
-        with pytest.raises(FileExistsError):
-            rooms.export(model)
-    else:
-        model = ASSETS / "light.spz"
-    info = read(RUNS / run / "run.json")
-    assert model.stat().st_size == info["export"]["bytes"]
-    assert digest(model) == info["export"]["sha256"]
+@pytest.mark.parametrize(
+    "quality,limit,count", [("light", 10_000_000, 874_955), ("detail", 20_000_000, 1_639_981)]
+)
+def test_walkthrough_matches_manifest_and_download_budget(quality, limit, count):
+    info = read(ASSETS / "index.json")["walk"][quality]
+    model = ASSETS / info["file"]
+    assert model.stat().st_size == info["bytes"] <= limit
+    assert digest(model) == info["sha256"]
+    assert model.name == f"{quality}-{info['sha256'][:8]}.spz"
+    assert info["gaussians"] == count
     with gzip.open(model, "rb") as stream:
-        assert HEADER.unpack(stream.read(HEADER.size)) == (
-            b"NGSP",
-            3,
-            info["export"]["gaussians"],
-            1,
-            12,
-            0,
-            0,
-        )
+        assert HEADER.unpack(stream.read(HEADER.size)) == (b"NGSP", 3, count, 0, 12, 0, 0)
+        # SPZ stores three 24-bit coordinates per splat before the opacity plane.
+        stream.seek(HEADER.size + count * 9)
+        opacity = stream.read(count)
+        assert len(opacity) == count and 0 not in opacity
 
 
 def test_the_static_site_contains_exactly_the_intended_assets():
@@ -116,10 +110,8 @@ def test_the_static_site_contains_exactly_the_intended_assets():
     photos = read(ASSETS / "cameras/index.json")
     inventory = {
         "index.json",
-        "six-rooms-340f1389.spz.1",
-        "six-rooms-340f1389.spz.2",
-        "six-rooms-340f1389.spz.3",
-        "light.spz",
+        guide["walk"]["light"]["file"],
+        guide["walk"]["detail"]["file"],
         "walkthrough.mp4",
         "cameras/index.json",
         "cameras/cutaway.bin",

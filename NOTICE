@@ -15,7 +15,8 @@ See DATA.md for file boundaries and reusable credit.
 
 Full model trained with a modified LiteGS by Moore Threads, based on
 Gaussian Splatting by Inria and MPII. Changes include depth supervision,
-surface constraints, room training and joint refinement.
+surface constraints, room training and joint refinement. Light and Detail
+use fewer splats and fixed colours fitted to renders of the Full model.
 https://github.com/MooreThreads/LiteGS/tree/25feb5302baa4f90000b2edfa696798d31ee6303
 See the complete Gaussian-Splatting License below in the browser bundle
 or in licenses/litegs.txt in the repository.

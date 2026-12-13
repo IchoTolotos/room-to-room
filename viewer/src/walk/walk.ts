@@ -8,8 +8,8 @@ export type Vec3 = [number, number, number];
 
 /** A move is checked in steps this long, so it never jumps a wall. */
 const STEP_METRES = 0.04;
-/** A tap's destination snaps to a standable point this close to it, or the tap does nothing. */
-const SNAP_METRES = 0.9;
+/** Limit near-horizontal taps to one short glide, even when the horizon is clear. */
+const MAX_GLIDE_METRES = 3;
 /** A tap closer than this to the camera moves nothing. */
 export const MIN_WALK_METRES = 0.2;
 /** Gliding speed and the bounds of a glide's length. */
@@ -122,49 +122,20 @@ export class Walk {
     return this.model({ a, b, h: this.clampHeight(end.h) });
   }
 
-  /** The standable point nearest to (a, b) within `radius` metres, or null. */
-  private nearestStandable(a: number, b: number, radius: number): { a: number; b: number } | null {
-    const { area } = this;
-    if (this.canStand(a, b)) return { a, b };
-    const reach = Math.ceil(radius / area.cell);
-    const column = Math.floor((a - area.originA) / area.cell);
-    const row = Math.floor((b - area.originB) / area.cell);
-    let best: { a: number; b: number } | null = null;
-    let bestDistance = radius;
-    for (let r = Math.max(0, row - reach); r <= Math.min(area.rows - 1, row + reach); r++) {
-      for (let c = Math.max(0, column - reach); c <= Math.min(area.columns - 1, column + reach); c++) {
-        if (!area.clearance[r * area.columns + c]) continue;
-        const centre = { a: area.originA + (c + 0.5) * area.cell, b: area.originB + (r + 0.5) * area.cell };
-        const distance = Math.hypot(centre.a - a, centre.b - b);
-        if (distance <= bestDistance) {
-          bestDistance = distance;
-          best = centre;
-        }
-      }
-    }
-    return best;
-  }
-
-  /**
-   * Where a tap leads at eye height. A surface hit picks the spot under that surface.
-   * Without a hit, use the ray's meeting with the floor. The closest standable spot is the goal,
-   * and the straight glide stops before walls.
-   */
-  target(origin: Vec3, direction: Vec3, hit: Vec3 | null): Vec3 | null {
+  /** Project a tap onto the floor. Walk toward level taps, stopping at the first wall. */
+  target(origin: Vec3, direction: Vec3): Vec3 | null {
     const start = this.local(origin);
     if (!this.canStand(start.a, start.b)) return null;
-    let goal: Local;
-    if (hit) {
-      goal = this.local(hit);
-    } else {
-      const toward = this.local(direction);
-      if (toward.h >= 0) return null;
-      const t = (start.h - this.area.floor) / -toward.h;
-      goal = { a: start.a + toward.a * t, b: start.b + toward.b * t, h: this.area.floor };
-    }
-    const spot = this.nearestStandable(goal.a, goal.b, SNAP_METRES);
-    if (!spot) return null;
-    const end = this.reach(start.a, start.b, spot);
+    const toward = this.local(direction);
+    const horizontal = Math.hypot(toward.a, toward.b);
+    if (horizontal < 1e-6 || toward.h > horizontal * 0.5) return null;
+    const floor = toward.h < 0 ? (start.h - this.area.floor) / -toward.h : Infinity;
+    if (floor <= 0) return null;
+    const t = Math.min(floor, MAX_GLIDE_METRES / horizontal);
+    const end = this.reach(start.a, start.b, {
+      a: start.a + toward.a * t,
+      b: start.b + toward.b * t,
+    });
     if (Math.hypot(end.a - start.a, end.b - start.b) < MIN_WALK_METRES) return null;
     return this.model({ ...end, h: this.area.eye });
   }

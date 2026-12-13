@@ -88,10 +88,10 @@ test("walks and glides stop on both sides of a partition and go through the door
   expect(walk.canStand(0.5, 4)).toBe(false);
   expect(walk.clamp([1, 1.6, 0.5], [6, 1.6, 0.5])[0]).toBeLessThan(3.95);
   expect(walk.clamp([6, 1.6, 0.5], [1, 1.6, 0.5])[0]).toBeGreaterThan(4.05);
-  expect(walk.target([1, 1.6, 0.5], [1, 0, 0], [6, 0, 0.5])?.[0]).toBeLessThan(3.95);
+  expect(walk.target([3, 1.6, 0.5], [1, 0, 0])?.[0]).toBeLessThan(3.95);
   expect(walk.canStand(2, -0.5)).toBe(false);
   expect(walk.canStand(4.5, 2)).toBe(false);
-  expect(walk.target([1, 1.6, 2], [1, -1, 0], [6, 0, 2])).toEqual([6, 1.6, 2]);
+  expect(walk.target([3, 1.6, 2], [1, 0, 0])).toEqual([6, 1.6, 2]);
   const nearOuterWall = walk.clamp([1, 1.6, 2], [-1, 1.6, 2])[0];
   // The wall cell and the clearance cell are both off limits.
   expect(nearOuterWall).toBeGreaterThanOrEqual(0.2);

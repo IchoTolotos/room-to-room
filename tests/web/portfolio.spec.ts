@@ -20,6 +20,7 @@ for (const viewport of dimensions)
     const button = (name: string) => page.getByRole("button", { name, exact: true });
     const link = (name: string) => page.getByRole("link", { name, exact: true });
     await expect(button("Explore in 3D")).toBeEnabled();
+    await expect(button("Model quality · Light (9.9 MB)")).toBeVisible();
     await expect(page.getByRole("heading", { name: "Berlin Apartment" })).toBeVisible();
     expect(seen.some((url) => url.includes(".spz") || url.includes("spark.module"))).toBe(false);
     await button("Next viewpoint").click();
@@ -35,6 +36,8 @@ for (const viewport of dimensions)
     await expect(
       page.getByRole("dialog", { name: "Berlin Apartment" }).getByRole("link", { name: "CC BY 4.0" }),
     ).toHaveAttribute("href", license);
+    await expect(link("Light SPZ · 9.9 MB")).toHaveAttribute("href", "./berlin/light-49aa007e.spz");
+    await expect(link("Detail SPZ · 19.9 MB")).toHaveAttribute("href", "./berlin/detail-ed081423.spz");
     await expect(page.getByRole("link", { name: /Full SPZ/ })).toHaveAttribute(
       "href",
       /berlin-six-rooms-v1\/scene\.spz$/,
@@ -116,11 +119,11 @@ test("cancelling startup releases the canvas, then a missing model has a visible
   const waiting = new Promise<void>((ok) => {
     resume = ok;
   });
-  await page.route("**/*.spz.2", async (route) => {
+  await page.route("**/light-*.spz", async (route) => {
     await waiting;
     await route.fulfill({ status: 404 });
   });
-  const requested = page.waitForRequest("**/*.spz.2");
+  const requested = page.waitForRequest("**/light-*.spz");
   await enter.click();
   await requested;
   await page.getByRole("button", { name: "Cancel" }).click();

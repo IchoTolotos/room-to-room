@@ -35,9 +35,7 @@ const paths = [
   "berlin/cameras/section.webp",
   "berlin/cameras/cutaway.bin",
   "berlin/completion/patch.json",
-  ...Object.values(content.files)
-    .flat()
-    .map((file) => "berlin/" + file),
+  ...Object.values(content.walk).map(({ file }) => "berlin/" + file),
   "berlin/walkthrough.mp4",
 ];
 for (const { name } of JSON.parse(read("berlin/completion/patch.json")))
@@ -62,8 +60,8 @@ const types = {
   ".txt": "text/plain;charset=utf-8",
 };
 const data = paths.map((path) => {
-  const mime = types[extname(path.replace(/\.spz\.\d+$/, ".spz"))];
-  assert(/^[a-z0-9/-]+\.[a-z0-9]+(?:\.\d+)?$/.test(path) && mime, "Unexpected asset path");
+  const mime = types[extname(path)];
+  assert(/^[a-z0-9/-]+\.[a-z0-9]+$/.test(path) && mime, "Unexpected asset path");
   return `<script type="application/octet-stream" id="asset:${path}" data-mime="${mime}">${read(path).toString("base64")}</script>`;
 });
 const html = readFileSync("viewer/index.html", "utf8")

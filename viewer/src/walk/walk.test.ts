@@ -58,7 +58,7 @@ test("a move into a wall stops before it and slides along it", () => {
 test("a pose outside the grid cannot move or glide through a wall to rejoin it", () => {
   const walk = new Walk(room());
   expect(walk.clamp([1.55, 1.6, 2.5], [1, 1.6, 2.5])).toEqual([1.55, 1.6, 2.5]);
-  expect(walk.target([1.55, 1.6, 2.5], [-1, 0, 0], [1, 0, 2.5])).toBeNull();
+  expect(walk.target([1.55, 1.6, 2.5], [-1, 0, 0])).toBeNull();
 });
 
 test("a long drag and a tap cannot skip a single fine cell", () => {
@@ -66,7 +66,7 @@ test("a long drag and a tap cannot skip a single fine cell", () => {
   area.cell = 0.02;
   const walk = new Walk(area);
   expect(walk.clamp([0.01, 1.6, 0.51], [6.01, 1.6, 0.51])[0]).toBeLessThan(0.3);
-  expect(walk.target([0.01, 1.6, 0.51], [1, 0, 0], [0.57, 0, 0.51])?.[0]).toBeLessThan(0.3);
+  expect(walk.target([0.01, 1.6, 0.51], [1, 0, 0])?.[0]).toBeLessThan(0.3);
 });
 
 test("two touching wall corners leave no diagonal passage", () => {
@@ -77,48 +77,52 @@ test("two touching wall corners leave no diagonal passage", () => {
   const end = walk.clamp([0.79, 1.6, 0.79], [1.21, 1.6, 1.21]);
   expect(end[0]).toBeLessThan(1);
   expect(end[2]).toBeLessThan(1);
-  expect(walk.target([0.79, 1.6, 0.79], [1, 0, 1], [1.21, 0, 1.21])?.[0]).toBeLessThan(1);
+  expect(walk.target([0.79, 1.6, 0.79], [1, 0, 1])?.[0]).toBeLessThan(1);
 });
 
 test("a tap on the floor leads there at eye height", () => {
   const walk = new Walk(room());
-  expect(walk.target([1, 1.6, 1], [0, -1, 1], [1, 0, 2.2])).toEqual([1, 1.6, 2.2]);
+  expect(walk.target([1, 1.6, 1], [0, -1.6, 1.2])).toEqual([1, 1.6, 2.2]);
 });
 
 test("a tap on a wall stops on the camera's side of the wall", () => {
   const walk = new Walk(room());
-  const target = walk.target([0.5, 1.6, 2.5], [1, 0, 0], [1.55, 1.2, 2.5]);
+  const target = walk.target([0.5, 1.6, 2.5], [1, 0, 0]);
   expect(target?.[0]).toBeLessThan(1.5);
   expect(target?.[0]).toBeGreaterThan(1.4);
 });
 
-test("a tap on furniture leads to the walkable spot beneath the hit", () => {
+test("taps near the horizon advance to the room boundary, even beyond the floor outline", () => {
   const walk = new Walk(room());
-  expect(walk.target([1, 1.6, 1], [0, -1, 1], [1, 0.8, 2.2])).toEqual([1, 1.6, 2.2]);
+  for (const pitch of [0, -0.01, 0.15]) {
+    const end = walk.target([1, 1.6, 1], [0, pitch, 1]);
+    expect(end?.[2]).toBeGreaterThan(3.9);
+    expect(end?.[2]).toBeLessThan(4);
+  }
 });
 
 test("a tap behind an obstacle glides only up to it, never through it", () => {
   const walk = new Walk(room());
   // The floor beyond the stub (x 1.5..1.6 at z 2.5) is standable, but the straight line crosses it.
-  const target = walk.target([1, 1.6, 2.5], [1, -1.6, 0], [2, 0, 2.5]);
+  const target = walk.target([1, 1.6, 2.5], [1, -1.6, 0]);
   expect(target?.[0]).toBeLessThan(1.5);
   expect(target?.[0]).toBeGreaterThan(1.4);
   expect(target?.[2]).toBeCloseTo(2.5, 5);
   // Pressed against the stub already, a tap beyond it moves nothing.
-  expect(walk.target([1.45, 1.6, 2.5], [1, -1.6, 0], [2, 0, 2.5])).toBeNull();
+  expect(walk.target([1.45, 1.6, 2.5], [1, -1.6, 0])).toBeNull();
 });
 
-test("a tap without a surface takes the ray's meeting with the floor; up into the void, nothing", () => {
+test("a tap on the floor moves there and a tap high above the horizon does nothing", () => {
   const walk = new Walk(room());
-  const target = walk.target([1, 1.6, 1], [0, -1.6, 1], null);
+  const target = walk.target([1, 1.6, 1], [0, -1.6, 1]);
   expect(target?.[2]).toBeCloseTo(2, 5);
-  expect(walk.target([1, 1.6, 1], [0, 1, 1], null)).toBeNull();
+  expect(walk.target([1, 1.6, 1], [0, 1, 1])).toBeNull();
 });
 
-test("a tap right in front of the camera or far off the area does nothing", () => {
+test("a tap at your feet leaves the camera still", () => {
   const walk = new Walk(room());
-  expect(walk.target([1, 1.6, 1], [0, -1, 0], [1, 0, 1 + MIN_WALK_METRES / 2])).toBeNull();
-  expect(walk.target([1, 1.6, 1], [1, -1, 0], [8, 0, 1])).toBeNull();
+  expect(walk.target([1, 1.6, 1], [0, -1, 0])).toBeNull();
+  expect(walk.target([1, 1.6, 1], [0, -1.6, MIN_WALK_METRES / 2])).toBeNull();
 });
 
 test("glides take longer for longer walks within bounds, easing in and out", () => {

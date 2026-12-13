@@ -18,7 +18,7 @@ const explanations: Record<Subset, string> = {
   all: "Each dot is a photograph. Pick a point or scrub through the capture, then step into its view.",
   full: "The photos used to train the full model. The same sparse landmarks initialize all three runs.",
   held: "Every sixteenth photo was kept out of training. These 95 views test the reconstruction.",
-  uniform: "512 photos evenly spaced in capture order. These trained the Light model.",
+  uniform: "512 photos evenly spaced in capture order. These trained the uniform baseline.",
   selected:
     "512 photos chosen for sharpness, pose diversity and surface coverage. Compare the result under Coverage.",
   linked:

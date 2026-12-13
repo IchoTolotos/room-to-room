@@ -240,7 +240,10 @@ def showcase(bundle, full, uniform, selected, posters, sequence, film, results, 
         dict(
             rooms=gallery(out, posters),
             models=stats,
-            files=dict(full=["apartment.spz"], uniform=["light.spz"]),
+            walk=dict(
+                light={**stats["uniform"], "file": "light.spz"},
+                detail={**stats["full"], "file": "apartment.spz"},
+            ),
             **match_photos(out, bundle, models),
         ),
     )

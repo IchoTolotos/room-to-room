@@ -37,7 +37,7 @@ try {
   await expect(page.locator("#camera-name")).toHaveText("Photo 0191");
   await page.locator("nav a[href='#explore']").click();
   await page.locator("#choose").click();
-  await page.locator('[data-quality="uniform"]').click();
+  await page.locator('[data-quality="light"]').click();
   await page.locator("#enter").click();
   await expect(page.locator("#exit")).toBeVisible({ timeout: 110000 });
   await expect(page.locator("#walk-notice")).toBeHidden();

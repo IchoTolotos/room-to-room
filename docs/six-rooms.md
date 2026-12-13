@@ -9,12 +9,23 @@ When I cut each room off at the wall, parts of the door frames disappeared. I ke
 With Python 3.11 or 3.12 and NumPy installed, run this from the repository root.
 
 ```sh
-python -m experiments.berlin.rooms --export outputs/berlin/scene.spz
+python -m experiments.berlin.rooms
 ```
 
-The [script](../experiments/berlin/rooms.py) recomputes the room assignments from the [camera poses](../experiments/berlin/results/rooms/scene.json), checks the photo IDs and step counts and joins the three parts of the SPZ. Omit `--export` to check just the split. The single file is byte-identical to the release. Its SHA-256 is `340f13899b2f8bc4ea78f90170f02c2a51ab76c87dcd459f62f9173ed78064a5`.
+The [script](../experiments/berlin/rooms.py) recomputes the room assignments from the [camera poses](../experiments/berlin/results/rooms/scene.json) and checks the photo IDs and step counts. The [original SPZ](https://github.com/IchoTolotos/room-to-room/releases/download/berlin-six-rooms-v1/scene.spz) has SHA-256 `340f13899b2f8bc4ea78f90170f02c2a51ab76c87dcd459f62f9173ed78064a5`.
 
-The browser loads only the selected model when you enter 3D. Full detail is the six-room reconstruction. Light, the cutaway and the film come from [earlier runs](berlin.md).
+## Browser editions
+
+The viewer fetches one SPZ when you enter 3D. Light is the default. The [manifest](../viewer/public/berlin/index.json) lists both files and their checksums under `walk`. The photo comparisons use the original 7,842,077 splats. The cutaway and film come from [earlier runs](berlin.md).
+
+| Edition | Download | Splats | PSNR vs. original render |
+| --- | ---: | ---: | ---: |
+| [Light](../viewer/public/berlin/light-49aa007e.spz) | 9.92 MB | 874,955 | 28.16 dB |
+| [Detail](../viewer/public/berlin/detail-ed081423.spz) | 19.94 MB | 1,639,981 | 31.27 dB |
+
+I ranked splats by their visible contribution in 284 views. Removing the rest left dark patches on the rug and walls. I gave more weight to splats in those patches, then used five passes to fit fixed colours and adjust sizes against 195 renders of the original. I rounded the SPZ parameters to improve gzip compression and removed splats that rounded to zero opacity. Both editions lose some fine texture and view-dependent reflections.
+
+The numbers above measure compression error. I rendered the centre crop at 800 × 456 with the same CPU renderer for all three models and averaged RGB PSNR over the 95 validation cameras. The reference here is the original model. The [training scores](../experiments/berlin/results/rooms/scores.json) use real photos.
 
 ## Training
 

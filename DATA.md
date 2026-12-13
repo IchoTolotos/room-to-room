@@ -12,7 +12,7 @@ Add your own changes if you adapt it further. The dataset authors do not endorse
 
 ## Six-room research release
 
-The [research license](LICENSE) covers my contributions to the Full SPZ, its three parts in `viewer/public/berlin/`, its seven `rooms/` previews and thumbnails, the `matches/*-full.jpg` renders, the new Full entries in `index.json` and the six-room run records in `experiments/berlin/results/rooms/`. The original photos and camera data, including the transformed calibration in `scene.json`, retain CC BY 4.0. Include the credit above and [notices](NOTICE) when sharing the research model.
+The [research license](LICENSE) covers my contributions to the Full SPZ, its compressed Light and Detail editions in `viewer/public/berlin/`, its seven `rooms/` previews and thumbnails, the `matches/*-full.jpg` renders, the Full and walkthrough entries in `index.json` and the six-room run records in `experiments/berlin/results/rooms/`. The original photos and camera data, including the transformed calibration in `scene.json`, retain CC BY 4.0. Include the credit above and [notices](NOTICE) when sharing the research model.
 
 ## Source and baseline assets
 
@@ -24,7 +24,7 @@ The following data and earlier outputs retain **CC BY 4.0**, excluding the resea
 | `experiments/berlin/groups.json`, `route.json` and `checks.json` | Capture group boundaries, seven authored camera paths and eleven inspection views in the levelled scene |
 | `experiments/berlin/replay/` | Public reference poses, frame selections and independently estimated camera transforms |
 | `experiments/berlin/results/` | Selection lists, registration reports, training metadata and per-camera metrics |
-| `viewer/public/berlin/` | Light model, camera sheets, metadata, clips, a cutaway, three local mask targets, source photos and rendered views |
+| `viewer/public/berlin/` | Camera sheets, metadata, clips, a cutaway, three local mask targets, source photos and rendered views |
 | `tests/web/fixtures/scene.json` | First two camera positions on the rendered path, formatted for the local viewer test |
 | Berlin visuals in `docs/` | Film loop and illustrations derived from the same material |
 

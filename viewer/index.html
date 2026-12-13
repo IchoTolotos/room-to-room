@@ -58,8 +58,8 @@
                   </button>
                   <div id="quality" hidden>
                     <span class="small-caps">Model quality</span>
-                    <button data-quality="full">Full detail <small>139 MB</small></button>
-                    <button data-quality="uniform">Light <small>10.8 MB</small></button>
+                    <button data-quality="light">Light <small>9.9 MB</small></button>
+                    <button data-quality="detail">Detail <small>19.9 MB</small></button>
                   </div>
                 </div>
               </div>
@@ -119,7 +119,7 @@
                 <dd>Zip-NeRF · Berlin</dd>
               </div>
               <div>
-                <dt>Gaussians</dt>
+                <dt>Full model splats</dt>
                 <dd>7,842,077</dd>
               </div>
               <div>
@@ -298,7 +298,7 @@
             </p>
             <label class="picker"
               ><select id="variant" aria-label="Compare model">
-                <option value="full">Full detail · 1,416 views</option>
+                <option value="full">Full · 1,416 views</option>
                 <option value="uniform">Uniform · 512 views</option>
                 <option value="selected">Coverage · 512 views</option></select
               ><i data-icon="down"></i
@@ -387,16 +387,18 @@
         Berlin apartment to train a 3D Gaussian splat and kept 95 others for comparison.
       </p>
       <p>
-        Full detail is for noncommercial research and evaluation. I corrected the lens distortion, estimated
-        surfaces with Depth Anything 3 and trained six overlapping rooms in LiteGS. I then refined the whole
-        apartment together. Light, the film and the cutaway come from earlier gsplat runs.
+        I corrected the lens distortion, estimated surfaces with Depth Anything 3 and trained six overlapping
+        rooms in LiteGS. Light and Detail are compressed versions of that reconstruction. The photo
+        comparisons use the full model. The film and cutaway come from earlier gsplat runs.
       </p>
       <div class="downloads">
+        <a href="./berlin/light-49aa007e.spz" download><i data-icon="download"></i> Light SPZ · 9.9 MB</a>
+        <a href="./berlin/detail-ed081423.spz" download><i data-icon="download"></i> Detail SPZ · 19.9 MB</a>
         <a
           href="https://github.com/IchoTolotos/room-to-room/releases/download/berlin-six-rooms-v1/scene.spz"
           download
           ><i data-icon="download"></i> Full SPZ · 139 MB</a
-        ><a href="./berlin/light.spz" download><i data-icon="download"></i> Light SPZ · 10.8 MB</a>
+        >
       </div>
       <details class="own">
         <summary>Open your own reconstruction</summary>
@@ -435,7 +437,8 @@
           rel="noreferrer"
           >Depth Anything 3 weights</a
         >
-        use CC BY-NC 4.0. Full detail and its renders are shared for noncommercial research only.
+        use CC BY-NC 4.0. All three SPZ files and their renders are for noncommercial research and evaluation
+        only.
       </p>
       <div class="references">
         <a href="https://github.com/IchoTolotos/room-to-room" target="_blank" rel="noreferrer"
@@ -491,9 +494,9 @@
         <tbody id="results"></tbody>
       </table>
       <p>
-        Full detail uses wider, lens-corrected photos and 117,297 training steps across the six rooms and the
-        combined scene. The two 512-photo runs differ only in photo selection. I used the 95 held-out views to
-        check revisions, so these are validation scores.
+        The full model uses wider, lens-corrected photos and 117,297 training steps across the six rooms and
+        the combined scene. The two 512-photo runs differ only in photo selection. I used the 95 held-out
+        views to check revisions, so these are validation scores.
       </p>
       <p>
         Scores compare the exported models with the same central 1,600 × 912 crop before JPEG encoding. The

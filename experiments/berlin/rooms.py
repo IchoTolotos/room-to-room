@@ -1,7 +1,5 @@
-"""Replay the LiteGS room split and recover the original SPZ from the static viewer."""
+"""Replay the LiteGS room split and check the recorded training schedule."""
 
-import argparse
-import hashlib
 import json
 from itertools import product
 from pathlib import Path
@@ -10,7 +8,6 @@ import numpy as np
 
 HERE = Path(__file__).resolve().parent
 RECORDS = HERE / "results/rooms"
-ASSETS = HERE.parents[1] / "viewer/public/berlin"
 ROOMS = ("bathroom", "living", "kitchen", "bedroom", "hall", "study")
 
 
@@ -65,31 +62,5 @@ def replay():
     print(f"{len(unique)} unique photos, {steps:,} steps including joint refinement")
 
 
-def export(destination):
-    """Concatenate compressed bytes without re-encoding or overwriting an existing file."""
-    manifest = json.loads((ASSETS / "index.json").read_text())
-    expected = json.loads((RECORDS / "run.json").read_text())["export"]
-    digest = hashlib.sha256()
-    destination.parent.mkdir(exist_ok=True, parents=True)
-    with destination.open("xb") as out:
-        try:
-            for name in manifest["files"]["full"]:
-                with (ASSETS / name).open("rb") as part:
-                    while block := part.read(1024 * 1024):
-                        digest.update(block)
-                        out.write(block)
-            if out.tell() != expected["bytes"] or digest.hexdigest() != expected["sha256"]:
-                raise ValueError("Assembled SPZ does not match the recorded export")
-        except Exception:
-            destination.unlink()
-            raise
-    print(f"{digest.hexdigest()}  {destination}")
-
-
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--export", type=Path, help="also save the full six-room model as one SPZ")
-    args = parser.parse_args()
     replay()
-    if args.export:
-        export(args.export)

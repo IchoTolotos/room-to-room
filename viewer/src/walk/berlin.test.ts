@@ -44,7 +44,14 @@ test.each(doors)("walk and glide through the %s door in either direction", (_, a
     [a, b],
     [b, a],
   ]) {
-    expect(walk.target(from, [0, -1, 0], to)).toEqual(to);
+    const heading: Vec3 = [to[0] - from[0], plan.floor - from[1], to[2] - from[2]];
+    const destination = walk.target(from, heading);
+    expect(destination).not.toBeNull();
+    to.forEach((value, i) => expect(destination![i]).toBeCloseTo(value, 6));
+    const level = walk.target(from, [heading[0], 0, heading[2]]);
+    expect(level).not.toBeNull();
+    const axis = from[0] === to[0] ? 2 : 0;
+    expect((level![axis] - to[axis]) * Math.sign(heading[axis])).toBeGreaterThanOrEqual(-1e-6);
     walk.clamp(from, to).forEach((value, i) => expect(value).toBeCloseTo(to[i], 6));
   }
 });
@@ -65,7 +72,7 @@ test.each(partitions)("a direct move or tap stops on the near side from %s", (_,
     const axis = from[0] === to[0] ? 2 : 0;
     const sign = Math.sign(to[axis] - from[axis]);
     const end = walk.clamp(from, to);
-    const tap = walk.target(from, [0, -1, 0], to);
+    const tap = walk.target(from, [to[0] - from[0], plan.floor - from[1], to[2] - from[2]]);
     expect((end[axis] - from[axis]) * sign).toBeGreaterThan(0.2);
     expect((to[axis] - end[axis]) * sign).toBeGreaterThan(0.5);
     // The glide interpolates from the origin and the drag integrates each step.

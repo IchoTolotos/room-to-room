@@ -84,7 +84,7 @@ For a small end-to-end run, use the [48-photo reconstruction](../README.md#recon
 
 Place source captures in `datasets/` and new work in `outputs/`. A registration report can include original filenames. A scene, a cutaway and a splat can all disclose the layout and contents of a room. Review every file before sharing. Vite copies the entire `viewer/public/` directory to the static build.
 
-Both Berlin models use the same [floor plan](../viewer/src/walk/berlin.ts). I traced it on horizontal slices of the Full reconstruction, inset the edges and joined rooms at their doors. Tests check all camera positions and both directions across each opening and partition. The grid constrains the camera, so you can still look over low furniture.
+Both browser editions use the same [floor plan](../viewer/src/walk/berlin.ts). I traced it on horizontal slices of the Full reconstruction, inset the edges and joined rooms at their doors. Tests check all camera positions and both directions across each opening and partition. A tap projects onto the floor and travels up to three scene units, stopping at the first blocked cell. Near the horizon the viewer uses the same distance cap. Individual splats never intercept a tap. Keyboard and drag movements use the same grid.
 
 For imported scans, a worker estimates the floor and looks for walls across three height bands. Gaps in sparse scans can fool it. If the worker can’t establish an enclosed walking area, you can still turn and switch cameras.
 
