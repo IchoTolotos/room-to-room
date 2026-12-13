@@ -90,7 +90,9 @@ def read_views(folder: Path) -> list[View]:
     return sorted(views, key=lambda v: v.name)
 
 
-def read_points(path: Path, excluded: set[int]) -> tuple[np.ndarray, np.ndarray]:
+def read_points(
+    path: Path, excluded: set[int], *, tracks: dict[int, list[int]] | None = None
+) -> tuple[np.ndarray, np.ndarray]:
     """Discard points whose colour or position used any held-out image observation."""
     xyz, rgb = [], []
     with path.open("rb") as f:
@@ -101,6 +103,9 @@ def read_points(path: Path, excluded: set[int]) -> tuple[np.ndarray, np.ndarray]
             track = read(f, f"{2 * count}i")[::2]
             if not excluded.isdisjoint(track):
                 continue
+            if tracks is not None:
+                for camera in track:
+                    tracks[camera].append(len(xyz))
             xyz.append((x, y, z))
             rgb.append((r, g, b))
     if len(xyz) < 4 or not np.isfinite(xyz).all():

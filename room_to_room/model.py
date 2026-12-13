@@ -9,7 +9,7 @@ from scipy.spatial import cKDTree
 SH_DC = 0.28209479177387814
 
 
-def initialize(scene: Path, degree: int, cap: int, rng: np.random.Generator):
+def initialize(scene: Path, degree: int, cap: int, rng: np.random.Generator, *, extra=None):
     with np.load(scene / "seeds.npz", allow_pickle=False) as seeds:
         xyz = seeds["xyz"].astype(np.float32)
         rgb = seeds["rgb"].astype(np.float32)
@@ -17,6 +17,12 @@ def initialize(scene: Path, degree: int, cap: int, rng: np.random.Generator):
         raise ValueError("Expected at least four XYZ / RGB seed pairs")
     if not np.isfinite(xyz).all() or not np.isfinite(rgb).all() or rgb.min() < 0 or rgb.max() > 255:
         raise ValueError("Seed cloud must be finite with RGB in [0,255]")
+    if extra is not None:
+        points, colours = extra
+        count = min(max(0, cap // 3 - len(xyz)), len(points))
+        idx = rng.choice(len(points), size=count, replace=False)
+        xyz = np.concatenate([xyz, points[idx]])
+        rgb = np.concatenate([rgb, colours[idx]])
     if len(xyz) > cap:
         chosen = rng.choice(len(xyz), size=cap, replace=False)
         xyz, rgb = xyz[chosen], rgb[chosen]

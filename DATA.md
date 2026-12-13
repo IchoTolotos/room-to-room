@@ -17,7 +17,7 @@ The following data and creative outputs are distributed under **CC BY 4.0**.
 | Path | Changes |
 | --- | --- |
 | `experiments/berlin/sample/` | 48 consecutive photographs, reduced to 640 × 365 and re-encoded as JPEG without EXIF |
-| `experiments/berlin/groups.json` and `route.json` | Capture group boundaries and seven authored camera paths in the levelled scene |
+| `experiments/berlin/groups.json`, `route.json` and `checks.json` | Capture group boundaries, seven authored camera paths and eleven inspection views in the levelled scene |
 | `experiments/berlin/replay/` | Public reference poses, frame selections and independently estimated camera transforms |
 | `experiments/berlin/results/` | Selection lists, registration reports, training metadata and per-camera metrics |
 | `viewer/public/berlin/` | Two quantized models, camera sheets, metadata, clips, a cutaway, three local mask targets, source photos and rendered views |

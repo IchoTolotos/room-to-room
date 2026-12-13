@@ -1,0 +1,8 @@
+{
+  "views": 95,
+  "observations": 161064,
+  "low_opacity": 170,
+  "median_absolute_relative_error": 0.005994258173165512,
+  "more_than_15_percent_near": 1192,
+  "more_than_15_percent_far": 749
+}

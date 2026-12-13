@@ -48,6 +48,7 @@ All three runs used the same sparse points from the full training set. The full 
 
 ## Experiments
 
+- [Estimated depth](docs/berlin.md#estimated-depth) · I retrained the scene with depth estimates from the same photos. Median depth error at held-out landmarks fell from 0.91% to 0.60%.
 - [Camera alignment](docs/berlin.md#joining-the-rooms) · With 24 shared photos per neighbouring pair, the incremental mapper connected all six groups. A single reference run connected two. Run `npm run replay` to repeat the alignment from the saved poses.
 - [Capture guidance](docs/capture.md) · `npm run gaps` simulates how lowering a depth camera reveals the underside of a desk.
 - [Masked views](docs/completion.md) · `python -m experiments.berlin.mask outputs/guitar` prepares a World Labs Chisel request without sending it. I trained the Berlin models on real photos only.

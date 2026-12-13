@@ -7,7 +7,7 @@ import numpy as np
 import pytest
 from PIL import Image
 
-from room_to_room.colmap import read_views
+from room_to_room.colmap import read_points, read_views
 from room_to_room.folds import compare_groups, folds, read_fold
 from room_to_room.prepare import prepare
 from room_to_room.reconstruct import inputs
@@ -141,3 +141,11 @@ def test_raw_inputs_are_oriented_renamed_and_stripped(capture, tmp_path):
     Image.new("RGB", (60, 30)).save(capture / "images" / "mixed.png")
     with pytest.raises(ValueError, match="one camera"):
         inputs(capture / "images", tmp_path / "wrong")
+
+
+def test_depth_anchors_reindex_only_tracks_disjoint_from_test_cameras(capture):
+    tracks = {i: [] for i in range(101, 113)}
+    points, _ = read_points(capture / "sparse/0/points3D.bin", {101, 105, 109}, tracks=tracks)
+    assert tracks[101] == tracks[105] == tracks[109] == []
+    np.testing.assert_array_equal(points[tracks[106]], [[5, -1, 4]])
+    assert set(tracks[102]) == set(range(7))

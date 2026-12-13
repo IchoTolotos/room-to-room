@@ -86,6 +86,33 @@ The two compact runs use the same initial cloud, steps and cap. Changing RGB sel
 
 The 95 test photos follow the original walk. The 1,416 training cameras point between 12.5° down and 13.7° up, with a vertical field of view of about 66°. A steep look down at the coffee table or up at the ceiling can expose blurry patches even inside the room. The scores above measure the photographed views.
 
+## Estimated depth
+
+I repeated the Full run with depth estimates from the same 1,416 training photos. This uses the original COLMAP tracks, so start with the complete prepared bundle above. The first command adds the optional depth estimator to the CUDA environment.
+
+```sh
+python -m pip install -e '.[depth]'
+python -m room_to_room.estimated outputs/berlin datasets/berlin/sparse/0/points3D.bin outputs/estimates
+room-to-room train outputs/berlin outputs/depth --estimated outputs/estimates --pin --save-master --report-every 12000
+python -m experiments.berlin.landmarks outputs/berlin datasets/berlin/sparse/0/points3D.bin outputs/depth/scene.spz outputs/depth/landmarks.json
+room-to-room render outputs/depth/scene.spz experiments/berlin/checks.json outputs/depth/check --width 1480 --height 800 --mask
+```
+
+[Depth Anything V2 Small](../THIRD_PARTY.md#in-reconstruction-and-training) estimates relative depth. I fit scale and offset in inverse depth using each photo’s visible training landmarks. A sample survives when two other cameras agree within 5% and the local depth is smooth. This kept 49.5% of the quarter-resolution samples. All 1,416 images contribute RGB, including the 65 without reliable depth.
+
+I added points from those samples to the sparse initialization. During training, estimated depth guides the rendered depth, and a soft constraint pulls centres towards planes supported by multiple cameras. Every 25 steps during refinement, a group of nearby cameras checks for floating splats. Three views must place a centre well in front of the surface and none in that group can support it there before its opacity is reduced. The final 10% of the run uses no depth supervision.
+
+The [landmark check](../experiments/berlin/landmarks.py) compares rendered Z with COLMAP points observed in the test photos. It counts observations, so a point can appear more than once. These sparse points favour textured areas. The [eleven inspection views](../experiments/berlin/checks.json) include steeper angles without reference photos. Render both SPZ files from that path for a visual comparison.
+
+| Model | PSNR | SSIM | Median relative depth error | Depth over 15% too near |
+| --- | ---: | ---: | ---: | ---: |
+| [Full](../experiments/berlin/results/full/landmarks.json) | 26.81 dB | 0.8842 | 0.91% | 2,918 of 161,064 |
+| [Estimated depth](../experiments/berlin/results/depth/landmarks.json) | 27.06 dB | 0.8905 | 0.60% | 1,192 of 161,064 |
+
+The [depth run](../experiments/berlin/results/depth/run.json) improved PSNR on 59 of the [95 test photos](../experiments/berlin/results/depth/scores.json) and SSIM on 75. It used the same training photos, step count and two-million-splat limit as Full. Only 30 cells met the plane test. Since initialization, depth loss, carving and plane constraints changed together, the comparison cannot isolate any one of them. In the run record, `depth` refers to sensor depth and `estimated` records this separate experiment.
+
+The bathroom tiles and lower kitchen cabinets look clearer. The ceiling has fewer dark gaps but still shows a diagonal seam. The washer door and the floor under the coffee table remain blurry.
+
 ## Make the walkthrough
 
 The [camera path](../experiments/berlin/route.json) contains seven short moves through the trained model. The first command makes the hero stills. The second renders one out-and-back loop per shot. FFmpeg packages the outbound half of each loop into the 21-second film. The README uses one full loop.

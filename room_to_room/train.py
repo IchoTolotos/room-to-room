@@ -49,6 +49,7 @@ def train(
     save_master: bool,
     selection: Path | None,
     surface_lock: bool,
+    estimated: Path | None = None,
 ):
     import gsplat
     import torch
@@ -101,9 +102,20 @@ def train(
         next_novel = shuffled_indices(len(novel), rng)
         spec["teachers"] = len(novel)
 
+    if estimated is not None and (spec["depth"] or selection is not None or teachers is not None):
+        raise ValueError("Use --estimated only on the complete photogrammetry training split")
     print(json.dumps(spec), flush=True)
     start = time.monotonic()
-    arrays = initialize(scene, degree, cap, rng)
+    views, ks = cameras(training)
+    print(f"Caching {len(training)} training frames on CPU", flush=True)
+    images = cache(scene, training, pin)
+    prior = None
+    if estimated is not None:
+        from .priors import EstimatedPriors
+
+        prior = EstimatedPriors(estimated, training, images, spec, views, ks)
+        print(json.dumps(spec["estimated"]), flush=True)
+    arrays = initialize(scene, degree, cap, rng, extra=prior.seeds if prior else None)
     params = torch.nn.ParameterDict(
         {key: torch.nn.Parameter(torch.as_tensor(value, device="cuda")) for key, value in arrays.items()}
     )
@@ -120,10 +132,7 @@ def train(
     )
     strategy.check_sanity(params, opts)
     state = strategy.initialize_state()
-    views, ks = cameras(training)
     next_real = shuffled_indices(len(training), rng)
-    print(f"Caching {len(training)} training frames on CPU", flush=True)
-    images = cache(scene, training, pin)
     constraint = None
     if surface_lock:
         from .surfaces import SurfaceLock, from_depth_cache
@@ -161,9 +170,18 @@ def train(
             photo, depth = images[idx]
             target = photo.to("cuda", non_blocking=pin).float()[None] / 255
             rgbd, alpha, info = render(
-                params, views[idx], ks[idx], f["width"], f["height"], active, depth is not None
+                params,
+                views[idx],
+                ks[idx],
+                f["width"],
+                f["height"],
+                active,
+                depth is not None or prior is not None,
             )
             loss = rgb_loss(rgbd[..., :3], target)
+            if prior is not None:
+                weight = 0.06 * max(0, 1 - step / (0.9 * steps))
+                loss = loss + weight * prior.loss(idx, rgbd, alpha)
             if depth is not None:
                 z = depth.to("cuda", non_blocking=pin).float()[None]
                 loss = loss + 0.1 * geometry_loss(rgbd[..., 3], alpha[..., 0], z)
@@ -179,6 +197,8 @@ def train(
         strategy.step_post_backward(params, opts, state, step, info, lr=lr)
         if constraint is not None:
             constraint.apply(params, opts["means"])
+        if prior is not None:
+            prior.apply(params, step, steps)
         cumulative += loss.detach()
 
         if step in (1, 100, steps) or step % 500 == 0:
@@ -198,6 +218,8 @@ def train(
     torch.cuda.synchronize()
     spec["elapsed_seconds"] = round(time.monotonic() - start, 2)
     spec["peak_vram_bytes"] = int(torch.cuda.max_memory_allocated())
+    if prior is not None:
+        spec["estimated"]["opacity_reductions"] = prior.carved.item()
     spec["export"] = export(params, out, degree, extent, centre, save_master)
     (out / "run.json").write_text(json.dumps(spec, indent=2, allow_nan=False) + "\n")
     print(json.dumps(spec["export"]), flush=True)
@@ -224,6 +246,9 @@ def add_parser(commands):
         "--surface-lock",
         action="store_true",
         help="Constrain splats to measured planes in a metric RGB-D bundle",
+    )
+    p.add_argument(
+        "--estimated", type=Path, help="Cross-checked training depths from room_to_room.estimated"
     )
     add_selection(p)
     p.set_defaults(handler=train)

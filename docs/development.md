@@ -56,7 +56,7 @@ The [single-file builder](../scripts/portable.mjs) embeds the named assets in `o
 
 ## Check the Python package
 
-Use Python 3.11 or 3.12. The following installs a CPU build of PyTorch on Linux to include the tensor and bundle-adjustment tests. On other platforms choose an appropriate [PyTorch wheel](https://pytorch.org/get-started/locally/). Without PyTorch, pytest skips those two modules.
+Use Python 3.11 or 3.12. The following installs a CPU build of PyTorch on Linux to include the tensor and bundle-adjustment tests. On other platforms choose an appropriate [PyTorch wheel](https://pytorch.org/get-started/locally/). Without PyTorch, pytest skips tests that need it.
 
 ```sh
 python3 -m venv .venv

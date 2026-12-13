@@ -1,0 +1,33 @@
+{
+  "steps": 48000,
+  "cap": 2000000,
+  "degree": 1,
+  "seed": 42,
+  "training": 1416,
+  "holdout": 95,
+  "depth": false,
+  "teachers": 0,
+  "extent": 6.64359212226284,
+  "gpu": "NVIDIA GeForce RTX 4090",
+  "torch": "2.9.1+cu128",
+  "gsplat": "1.5.3",
+  "cuda": "12.8",
+  "scene_sha256": "5d63ca244712154aaec8c5eef161d8352852450e29df48ad8fe63336ece6328a",
+  "estimated": {
+    "scene_sha256": "5d63ca244712154aaec8c5eef161d8352852450e29df48ad8fe63336ece6328a",
+    "model": "depth-anything/Depth-Anything-V2-Small-hf",
+    "revision": "5426e4f0f36572d16453bbda7a8389317b1bef99",
+    "coverage": 0.49542537331581116,
+    "supported_views": 1351,
+    "plane_cells": 30,
+    "samples": 1329139,
+    "opacity_reductions": 195820
+  },
+  "elapsed_seconds": 746.14,
+  "peak_vram_bytes": 2079998976,
+  "export": {
+    "gaussians": 1921429,
+    "bytes": 34487381,
+    "sha256": "2f431f0ea5568a1df84f9e1a0d24be734eec1f9fd79a532306b604d88a27fa8d"
+  }
+}

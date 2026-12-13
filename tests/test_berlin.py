@@ -149,3 +149,22 @@ def test_mask_exercise_projects_the_same_patch_and_excludes_all_test_cameras(tmp
             assert keep.size == (1280, 720)
             centre = np.mean(entry["polygon"], axis=0).astype(int)
             assert keep.getpixel(tuple(centre)) == 0 and keep.getpixel((0, 0)) == 255
+
+
+def test_depth_experiment_matches_the_full_run_and_checks_the_same_held_out_cameras():
+    original = read(RUNS / "full/run.json")
+    depth = read(RUNS / "depth/run.json")
+    for key in ("scene_sha256", "training", "holdout", "steps", "cap", "degree", "seed"):
+        assert depth[key] == original[key]
+    assert depth["estimated"]["scene_sha256"] == original["scene_sha256"]
+    assert depth["estimated"]["plane_cells"] > 0
+    assert depth["estimated"]["opacity_reductions"] > 0
+    assert 0 < depth["estimated"]["supported_views"] <= depth["training"]
+    reference = read(RUNS / "full/scores.json")["views"]
+    measured = read(RUNS / "depth/scores.json")
+    assert [v["name"] for v in reference] == [v["name"] for v in measured["views"]]
+    for key in ("psnr", "ssim"):
+        assert mean(r[key] for r in measured["views"]) == pytest.approx(measured["mean"][key], abs=1e-10)
+    data = [read(RUNS / model / "landmarks.json") for model in ("full", "depth")]
+    assert data[0]["observations"] == data[1]["observations"] > 0
+    assert data[0]["views"] == data[1]["views"] == len(reference)
