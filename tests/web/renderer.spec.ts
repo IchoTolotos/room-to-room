@@ -31,6 +31,34 @@ async function referenceError(page: Page, source: string) {
   );
 }
 
+test("sliding into the hallway wall stops before the bedroom", async ({ page }) => {
+  await page.setViewportSize({ width: 704, height: 396 });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Hallway", exact: true }).click();
+  await page.getByRole("button", { name: "Explore in 3D" }).click();
+  await expect(page.getByRole("button", { name: "Exit 3D" })).toBeVisible({ timeout: 60_000 });
+  await expect(page.locator("#walk-notice")).toBeHidden();
+  expect(await errorToPoster(page, "hall")).toBeLessThan(22);
+  // From the hallway pose, a sideways drag reaches the bedroom wall. A second
+  // push along the same heading should only move a little along its surface.
+  const slide = async () => {
+    await page.keyboard.down("Shift");
+    await page.mouse.move(220, 190);
+    await page.mouse.down();
+    await page.mouse.move(380, 190);
+    await page.mouse.up();
+    await page.keyboard.up("Shift");
+  };
+  await slide();
+  await expect.poll(() => errorToPoster(page, "hall"), { timeout: 30_000 }).toBeGreaterThan(23);
+  const stopped = await page.screenshot({ animations: "disabled" });
+  await slide();
+  const source = "data:image/png;base64," + stopped.toString("base64");
+  expect(await referenceError(page, source)).toBeLessThan(12);
+  await page.getByRole("button", { name: "Reset viewpoint" }).click();
+  await expect.poll(() => errorToPoster(page, "hall"), { timeout: 30_000 }).toBeLessThan(22);
+});
+
 for (const variant of ["Light", "Full detail"])
   test(`walk with the real ${variant} model`, async ({ page }) => {
     test.setTimeout(180_000);

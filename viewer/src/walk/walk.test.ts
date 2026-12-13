@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 
-import { boundsArea, easeInOut, glideSeconds, levelStep, MIN_WALK_METRES, Walk } from "./walk";
+import { easeInOut, glideSeconds, levelStep, MIN_WALK_METRES, Walk } from "./walk";
 import type { WalkableGrid } from "./walkable-area";
 
 /**
@@ -10,9 +10,9 @@ import type { WalkableGrid } from "./walkable-area";
 function room(): WalkableGrid {
   const columns = 40;
   const rows = 30;
-  const reachable = new Uint8Array(columns * rows).fill(1);
+  const clearance = new Uint8Array(columns * rows).fill(1);
   for (let row = 15; row < 16; row++)
-    for (let column = 20; column < 30; column++) reachable[row * columns + column] = 0;
+    for (let column = 20; column < 30; column++) clearance[row * columns + column] = 0;
   return {
     kind: "grid",
     up: { axis: 1, sign: 1 },
@@ -22,8 +22,7 @@ function room(): WalkableGrid {
     originB: 0,
     columns,
     rows,
-    reachable,
-    seed: 5 * columns + 5,
+    clearance,
     floor: 0,
     eye: 1.6,
     eyeMin: 0.6,
@@ -56,14 +55,29 @@ test("a move into a wall stops before it and slides along it", () => {
   expect(outX).toBeLessThan(3);
 });
 
-test("a camera off the area may only move toward it", () => {
+test("a pose outside the grid cannot move or glide through a wall to rejoin it", () => {
+  const walk = new Walk(room());
+  expect(walk.clamp([1.55, 1.6, 2.5], [1, 1.6, 2.5])).toEqual([1.55, 1.6, 2.5]);
+  expect(walk.target([1.55, 1.6, 2.5], [-1, 0, 0], [1, 0, 2.5])).toBeNull();
+});
+
+test("a long drag and a tap cannot skip a single fine cell", () => {
   const area = room();
-  area.reachable.fill(0, 0, area.columns);
-  area.reachable[5 * area.columns + 5] = 1;
-  const walk = new Walk({ ...area, reachable: area.reachable });
-  // Row 0 (x 0..0.1) is off the area; the seed lies at x 0.55, z 0.55.
-  expect(rounded(walk.clamp([0.05, 1.6, 0.55], [0.08, 1.6, 0.55]))).toEqual([0.08, 1.6, 0.55]);
-  expect(rounded(walk.clamp([0.08, 1.6, 0.55], [0.02, 1.6, 0.55]))).toEqual([0.08, 1.6, 0.55]);
+  area.cell = 0.02;
+  const walk = new Walk(area);
+  expect(walk.clamp([0.01, 1.6, 0.51], [6.01, 1.6, 0.51])[0]).toBeLessThan(0.3);
+  expect(walk.target([0.01, 1.6, 0.51], [1, 0, 0], [0.57, 0, 0.51])?.[0]).toBeLessThan(0.3);
+});
+
+test("two touching wall corners leave no diagonal passage", () => {
+  const area = room();
+  area.clearance[9 * area.columns + 10] = 0;
+  area.clearance[10 * area.columns + 9] = 0;
+  const walk = new Walk(area);
+  const end = walk.clamp([0.79, 1.6, 0.79], [1.21, 1.6, 1.21]);
+  expect(end[0]).toBeLessThan(1);
+  expect(end[2]).toBeLessThan(1);
+  expect(walk.target([0.79, 1.6, 0.79], [1, 0, 1], [1.21, 0, 1.21])?.[0]).toBeLessThan(1);
 });
 
 test("a tap on the floor leads there at eye height", () => {
@@ -105,16 +119,6 @@ test("a tap right in front of the camera or far off the area does nothing", () =
   const walk = new Walk(room());
   expect(walk.target([1, 1.6, 1], [0, -1, 0], [1, 0, 1 + MIN_WALK_METRES / 2])).toBeNull();
   expect(walk.target([1, 1.6, 1], [1, -1, 0], [8, 0, 1])).toBeNull();
-});
-
-test("the bounds fallback keeps 20 cm inside the model, around the start", () => {
-  const walk = new Walk(boundsArea([-2, -1.5, -3], [2, 1, 3], [0, 0, 0], { axis: 1, sign: 1 }));
-  const [, , z] = walk.clamp([0, 0, 0], [0, 0, -10]);
-  const [x] = walk.clamp([0, 0, 0], [10, 0, 0]);
-  expect(z).toBeCloseTo(-2.8, 1);
-  expect(z).toBeGreaterThanOrEqual(-2.8);
-  expect(x).toBeCloseTo(1.8, 1);
-  expect(x).toBeLessThanOrEqual(1.8);
 });
 
 test("glides take longer for longer walks within bounds, easing in and out", () => {

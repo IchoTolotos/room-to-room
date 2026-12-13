@@ -50,7 +50,7 @@ The [single-file builder](../scripts/portable.mjs) embeds the named assets in `o
 | [capture](../capture) | Decisions from RGB, motion, pose, surface polygons and depth. The caller supplies sensor measurements. |
 | [reconstruction](../reconstruction) | Camera conventions, group planning, pose graph and frame selection. |
 | [viewer/src](../viewer/src) | Maps, comparison, cutaway, gallery and local file handling. |
-| [viewer/src/walk](../viewer/src/walk) | Spark renderer, controls and a worker that estimates walkable space from the SPZ. |
+| [viewer/src/walk](../viewer/src/walk) | Spark renderer, controls, Berlin floor plan and wall detection for imported scans. |
 | [viewer/public/berlin](../viewer/public/berlin) | [Berlin assets](../DATA.md). Rebuild these in a fresh directory using the [showcase recipe](berlin.md#make-the-walkthrough). |
 | [experiments](../experiments) | Dataset-specific recipes, frozen evidence and the desk simulation. |
 
@@ -84,4 +84,8 @@ For a small end-to-end run, use the [48-photo reconstruction](../README.md#recon
 
 Place source captures in `datasets/` and new work in `outputs/`. A registration report can include original filenames. A scene, a cutaway and a splat can all disclose the layout and contents of a room. Review every file before sharing. Vite copies the entire `viewer/public/` directory to the static build.
 
-The examples establish that the pieces run together on this dataset. The phone fixture uses depth proxies, the walkable area is a geometric estimate, and surface locking has numerical tests only. A floor estimate is especially fragile around stairs, furniture and mirrors. The [Berlin notebook](berlin.md) describes the calibration, budgets, failure cases and limits on comparisons.
+Both Berlin models use the same [floor plan](../viewer/src/walk/berlin.ts). I traced it on horizontal slices of the Full reconstruction, inset the edges and joined rooms at their doors. Tests check all camera positions and both directions across each opening and partition. The grid constrains the camera, so you can still look over low furniture.
+
+For imported scans, a worker estimates the floor and looks for walls across three height bands. Gaps in sparse scans can fool it. If the worker can’t establish an enclosed walking area, you can still turn and switch cameras.
+
+The phone fixture uses depth proxies, and surface locking has numerical tests only. The [Berlin notebook](berlin.md) describes the calibration, budgets, failure cases and limits on comparisons.

@@ -2,7 +2,7 @@
 // heights, and a tap or click on the floor picks where to glide to. Plain vector math in model
 // coordinates, so the scene, the tests and any model share it.
 
-import type { UpAxis, WalkableArea } from "./walkable-area";
+import type { UpAxis, WalkableGrid } from "./walkable-area";
 
 export type Vec3 = [number, number, number];
 
@@ -25,12 +25,15 @@ function axes(up: UpAxis): [number, number] {
 
 /** The camera's way of moving: clamped moves and tap destinations on one walkable area. */
 export class Walk {
-  readonly area: WalkableArea;
+  readonly area: WalkableGrid;
+  private readonly stride: number;
   private readonly axisA: number;
   private readonly axisB: number;
 
-  constructor(area: WalkableArea) {
+  constructor(area: WalkableGrid) {
     this.area = area;
+    // Keep each step within a single cell crossing per axis, even on fine grids.
+    this.stride = Math.min(STEP_METRES, area.cell * 0.9);
     [this.axisA, this.axisB] = axes(area.up);
   }
 
@@ -48,7 +51,6 @@ export class Walk {
 
   private cellOf(a: number, b: number): number {
     const { area } = this;
-    if (area.kind === "box") return -1;
     const column = Math.floor((a - area.originA) / area.cell);
     const row = Math.floor((b - area.originB) / area.cell);
     return column < 0 || row < 0 || column >= area.columns || row >= area.rows
@@ -56,30 +58,16 @@ export class Walk {
       : row * area.columns + column;
   }
 
-  /** Whether the visitor may stand at (a, b). */
-  canStand(a: number, b: number): boolean {
-    const { area } = this;
-    if (area.kind === "box") return a >= area.minA && a <= area.maxA && b >= area.minB && b <= area.maxB;
+  private clearance(a: number, b: number): number {
     const cell = this.cellOf(a, b);
-    return cell >= 0 && area.reachable[cell] === 1;
+    return cell < 0 ? 0 : this.area.clearance[cell];
   }
 
-  /** Squared distance from (a, b) to the middle of the walkable area's seed (the box's middle). */
-  private distanceToSeed(a: number, b: number): number {
-    const { area } = this;
-    if (area.kind === "box")
-      return ((area.minA + area.maxA) / 2 - a) ** 2 + ((area.minB + area.maxB) / 2 - b) ** 2;
-    const column = area.seed % area.columns;
-    const row = (area.seed - column) / area.columns;
-    return (
-      (area.originA + (column + 0.5) * area.cell - a) ** 2 + (area.originB + (row + 0.5) * area.cell - b) ** 2
-    );
+  canStand(a: number, b: number): boolean {
+    return this.clearance(a, b) > 0;
   }
 
-  /**
-   * One step of (dA, dB) from (a, b): onto the area, along a wall when only one axis is free, or
-   * none. A camera off the area (a start beside furniture) may step only toward the area.
-   */
+  /** Slide along the free axis when a wall blocks a diagonal move. */
   private step(a: number, b: number, dA: number, dB: number): [number, number] {
     if (this.allowed(a, b, a + dA, b + dB)) return [a + dA, b + dB];
     if (dA !== 0 && this.allowed(a, b, a + dA, b)) return [a + dA, b];
@@ -87,11 +75,13 @@ export class Walk {
     return [a, b];
   }
 
-  /** Whether a step from (a, b) may land on (nextA, nextB): on the area, or toward it from off it. */
+  // A diagonal can enter a wall and leave it again within one step. Check both
+  // neighbours at the corner so a glide cannot cut across the blocked cell.
   private allowed(a: number, b: number, nextA: number, nextB: number): boolean {
+    const min = this.clearance(a, b);
     return (
-      this.canStand(nextA, nextB) ||
-      (!this.canStand(a, b) && this.distanceToSeed(nextA, nextB) < this.distanceToSeed(a, b))
+      this.clearance(nextA, nextB) >= min &&
+      (a === nextA || b === nextB || (this.clearance(a, nextB) >= min && this.clearance(nextA, b) >= min))
     );
   }
 
@@ -100,7 +90,7 @@ export class Walk {
    * line, so it ends at the last free step before a wall.
    */
   private reach(a: number, b: number, to: { a: number; b: number }): { a: number; b: number } {
-    const steps = Math.max(1, Math.ceil(Math.hypot(to.a - a, to.b - b) / STEP_METRES));
+    const steps = Math.max(1, Math.ceil(Math.hypot(to.a - a, to.b - b) / this.stride));
     const dA = (to.a - a) / steps;
     const dB = (to.b - b) / steps;
     let at = { a, b };
@@ -120,9 +110,10 @@ export class Walk {
   /** Where a camera at `from` asked to move to `to` may go: stepwise along the area. */
   clamp(from: Vec3, to: Vec3): Vec3 {
     const start = this.local(from);
+    if (!this.canStand(start.a, start.b)) return from;
     const end = this.local(to);
     const length = Math.hypot(end.a - start.a, end.b - start.b);
-    const steps = Math.max(1, Math.ceil(length / STEP_METRES));
+    const steps = Math.max(1, Math.ceil(length / this.stride));
     const dA = (end.a - start.a) / steps;
     const dB = (end.b - start.b) / steps;
     let { a, b } = start;
@@ -134,13 +125,6 @@ export class Walk {
   /** The standable point nearest to (a, b) within `radius` metres, or null. */
   private nearestStandable(a: number, b: number, radius: number): { a: number; b: number } | null {
     const { area } = this;
-    if (area.kind === "box") {
-      const clamped = {
-        a: Math.min(area.maxA, Math.max(area.minA, a)),
-        b: Math.min(area.maxB, Math.max(area.minB, b)),
-      };
-      return Math.hypot(clamped.a - a, clamped.b - b) <= radius ? clamped : null;
-    }
     if (this.canStand(a, b)) return { a, b };
     const reach = Math.ceil(radius / area.cell);
     const column = Math.floor((a - area.originA) / area.cell);
@@ -149,7 +133,7 @@ export class Walk {
     let bestDistance = radius;
     for (let r = Math.max(0, row - reach); r <= Math.min(area.rows - 1, row + reach); r++) {
       for (let c = Math.max(0, column - reach); c <= Math.min(area.columns - 1, column + reach); c++) {
-        if (!area.reachable[r * area.columns + c]) continue;
+        if (!area.clearance[r * area.columns + c]) continue;
         const centre = { a: area.originA + (c + 0.5) * area.cell, b: area.originB + (r + 0.5) * area.cell };
         const distance = Math.hypot(centre.a - a, centre.b - b);
         if (distance <= bestDistance) {
@@ -168,6 +152,7 @@ export class Walk {
    */
   target(origin: Vec3, direction: Vec3, hit: Vec3 | null): Vec3 | null {
     const start = this.local(origin);
+    if (!this.canStand(start.a, start.b)) return null;
     let goal: Local;
     if (hit) {
       goal = this.local(hit);
@@ -205,24 +190,4 @@ export function glideSeconds(metres: number): number {
 export function easeInOut(progress: number): number {
   const x = Math.min(1, Math.max(0, progress));
   return x < 0.5 ? 4 * x * x * x : 1 - (-2 * x + 2) ** 3 / 2;
-}
-
-/**
- * The fallback area when none could be derived: the model's bounds (shrunk by a step from the
- * outer surfaces), standing between its lowest point and its eye heights.
- */
-export function boundsArea(min: Vec3, max: Vec3, start: Vec3, up: UpAxis): WalkableArea {
-  const [axisA, axisB] = axes(up);
-  const inset = 0.2;
-  const low = Math.min(up.sign * min[up.axis], up.sign * max[up.axis]);
-  const startHeight = up.sign * start[up.axis];
-  const eyeMin = Math.min(low + 0.6, startHeight);
-  const eyeMax = Math.max(low + 2.1, startHeight);
-  const clampInset = (lo: number, hi: number, value: number): [number, number] =>
-    hi - lo > 2 * inset
-      ? [Math.min(lo + inset, value), Math.max(hi - inset, value)]
-      : [Math.min(lo, value), Math.max(hi, value)];
-  const [minA, maxA] = clampInset(min[axisA], max[axisA], start[axisA]);
-  const [minB, maxB] = clampInset(min[axisB], max[axisB], start[axisB]);
-  return { kind: "box", up, minA, maxA, minB, maxB, floor: low, eye: startHeight, eyeMin, eyeMax };
 }

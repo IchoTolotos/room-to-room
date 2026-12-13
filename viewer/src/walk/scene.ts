@@ -7,7 +7,8 @@ import type { ScanViewerPose } from "../../../reconstruction/types";
 
 import { frameLoop } from "./frame-loop";
 import { attachViewerControls, type ViewerMotion } from "./controls";
-import { boundsArea, easeInOut, glideSeconds, levelStep, MIN_WALK_METRES, type Vec3, Walk } from "./walk";
+import { berlinFloor } from "./berlin";
+import { easeInOut, glideSeconds, levelStep, MIN_WALK_METRES, type Vec3, Walk } from "./walk";
 import type { UpAxis, WalkableFailure } from "./walkable-area";
 import WalkableWorker from "./walkable-area-worker?worker&inline";
 import type { WalkableRequest, WalkableResponse } from "./walkable-area-worker";
@@ -245,7 +246,7 @@ async function fetchModel(url: string, signal: AbortSignal): Promise<ArrayBuffer
 
 /**
  * Startup waits no longer than this for Spark to decode the model, or for the walkable area: a
- * stalled decoder fails the view (with its reload), a stalled worker falls back to the bounds.
+ * stalled decoder fails the view (with its reload), a stalled worker leaves look and zoom available.
  */
 export const MODEL_DECODE_TIMEOUT_MS = 60_000;
 export const WALKABLE_AREA_TIMEOUT_MS = 45_000;
@@ -286,7 +287,7 @@ function untilAborted<T>(promise: Promise<T>, signal: AbortSignal): Promise<T> {
   });
 }
 
-/** Why the camera is kept in the model's bounds instead of a walkable area. */
+/** Why the viewer has disabled walking. */
 export type WalkableFallbackReason = WalkableFailure | "worker_failed" | "splat_order_mismatch";
 
 /** Runs the walkable-area worker on a copy of the model's bytes. */
@@ -337,30 +338,23 @@ function hideSplats(model: InstanceType<Spark["SplatMesh"]>, hidden: Uint32Array
   return true;
 }
 
-/** The walkable area for the placed rig, or the model's bounds with the reason it fell back. */
 async function resolveWalk(
   model: InstanceType<Spark["SplatMesh"]>,
-  rig: Rig,
   derived: Promise<WalkableResponse>,
-  up: UpAxis,
   trimFringe: boolean,
   eyeRange?: [number, number],
-): Promise<{ walk: Walk; fallback: WalkableFallbackReason | null; detail?: string }> {
+): Promise<{ walk: Walk | null; fallback: WalkableFallbackReason | null; detail?: string }> {
   const response = await derived;
-  const bounds = (): Walk => {
-    const box = model.getBoundingBox(true);
-    return new Walk(boundsArea(toVec3(box.min), toVec3(box.max), toVec3(rig.position), up));
-  };
-  if ("error" in response) return { walk: bounds(), fallback: "worker_failed", detail: response.error };
+  if ("error" in response) return { walk: null, fallback: "worker_failed", detail: response.error };
   const { result } = response;
-  if (!result.ok) return { walk: new Walk(result.area), fallback: result.reason };
+  if (!result.ok) return { walk: null, fallback: result.reason };
   // A levelled COLMAP scene can have a non-metric vertical scale. Include its capture heights.
   if (eyeRange) {
     result.area.eyeMin = Math.min(result.area.eyeMin, eyeRange[0]);
     result.area.eyeMax = Math.max(result.area.eyeMax, eyeRange[1]);
   }
   if (trimFringe && !hideSplats(model, result.hidden, result.count))
-    return { walk: bounds(), fallback: "splat_order_mismatch" };
+    return { walk: null, fallback: "splat_order_mismatch" };
   return { walk: new Walk(result.area), fallback: null };
 }
 
@@ -372,6 +366,7 @@ type SceneInput = {
   startPose: ScanViewerPose | null;
   startFov?: number;
   trimFringe?: boolean;
+  floorPlan?: "berlin";
   eyeRange?: [number, number];
   onDecoded?: () => void;
   onFirstKeyboardMove?: () => void;
@@ -408,17 +403,18 @@ function createStage(THREE: Three, spark: Spark, canvas: HTMLCanvasElement): Ren
 async function settle(
   THREE: Three,
   stage: Stage,
-  input: SceneInput & { workerFile: ArrayBuffer },
+  input: SceneInput,
+  workerFile: ArrayBuffer | null,
 ): Promise<void> {
   const { rig, model } = stage;
-  const derive = (): { up: UpAxis; derived: Promise<WalkableResponse> } => {
+  const derive = (file: ArrayBuffer) => {
     const up = input.eyeRange ? { axis: 1 as const, sign: 1 as const } : upAxisOf(THREE, rig);
-    return { up, derived: deriveInWorker(input.workerFile, toVec3(rig.position), up, input.signal) };
+    return deriveInWorker(file, toVec3(rig.position), up, input.signal);
   };
   placeRig(THREE, rig, null, input.startPose);
   stage.camera.fov = input.startFov ?? WIDEST_FOV;
   stage.camera.updateProjectionMatrix();
-  let derivation = input.startPose ? derive() : null;
+  const derivation = workerFile && input.startPose ? derive(workerFile) : null;
   // Decoding can take long (or stall): leaving must not wait for it to release the renderer.
   await untilAborted(
     withTimeout(
@@ -428,15 +424,14 @@ async function settle(
     ),
     input.signal,
   );
-  if (!derivation) {
-    placeRig(THREE, rig, model, null);
-    derivation = derive();
+  if (!input.startPose) placeRig(THREE, rig, model, null);
+  if (!workerFile) {
+    stage.walk = new Walk(berlinFloor());
+    return;
   }
   const resolved = await resolveWalk(
     model,
-    rig,
-    derivation.derived,
-    derivation.up,
+    derivation ?? derive(workerFile),
     input.trimFringe ?? false,
     input.eyeRange,
   );
@@ -460,7 +455,7 @@ export async function startScene(input: SceneInput): Promise<SceneHandle> {
   input.signal.throwIfAborted();
   const { renderer, scene, camera, rig, sparkRenderer } = createStage(THREE, spark, input.canvas);
   // A copy for the worker: Spark may hand its bytes on to its own workers.
-  const workerFile = file.slice(0);
+  const workerFile = input.floorPlan === "berlin" ? null : file.slice(0);
   const model = new spark.SplatMesh({
     fileBytes: file,
     fileType: spark.SplatFileType.SPZ,
@@ -495,7 +490,7 @@ export async function startScene(input: SceneInput): Promise<SceneHandle> {
     renderer.dispose();
   };
   try {
-    await settle(THREE, stage, { ...input, workerFile });
+    await settle(THREE, stage, input, workerFile);
     input.onDecoded?.();
     // Complete the first sort with the final pose before fading out the poster.
     scene.updateMatrixWorld(true);

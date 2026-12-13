@@ -217,13 +217,14 @@ export function explore(guide: Guide) {
         url,
         startPose: viewpoint.pose,
         startFov: viewpoint.fov,
-        eyeRange: local?.heights ?? [-0.45, 0.44],
+        floorPlan: local ? undefined : "berlin",
+        eyeRange: local?.heights,
         onDecoded: () => {
           status.textContent = "Sorting splats…";
         },
         onWalkableFallback: (reason, detail) => {
           console.warn("Walkable area unavailable", reason, detail);
-          warning.textContent = "Only the outer bounds constrain movement in this view.";
+          warning.textContent = "Couldn’t find a safe walking area. Drag to look or switch cameras.";
           warning.hidden = false;
         },
       });

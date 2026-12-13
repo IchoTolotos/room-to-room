@@ -72,42 +72,6 @@ export function medianNonZero(values: Uint16Array): number {
   return nonZero.length === 0 ? 0 : nonZero[Math.floor((nonZero.length - 1) / 2)];
 }
 
-/** The cells of the square ring `ring` cells around (column, row), on the grid. */
-function ringCells({ columns, rows }: GridShape, column: number, row: number, ring: number): number[] {
-  const cells: number[] = [];
-  for (let r = Math.max(0, row - ring); r <= Math.min(rows - 1, row + ring); r++) {
-    for (let c = Math.max(0, column - ring); c <= Math.min(columns - 1, column + ring); c++) {
-      if (Math.max(Math.abs(r - row), Math.abs(c - column)) === ring) cells.push(r * columns + c);
-    }
-  }
-  return cells;
-}
-
-/**
- * The connected area of `open` cells nearest to `start` (a cell index, within `radius` cells)
- * that holds at least `minCells`: a small pocket beside the start is skipped.
- */
-export function nearestArea(
-  open: Uint8Array,
-  shape: GridShape,
-  search: { start: number; radius: number; minCells: number },
-): { seed: number; area: Uint8Array } | null {
-  const column = search.start % shape.columns;
-  const row = (search.start - column) / shape.columns;
-  const tried = new Uint8Array(open.length);
-  for (let ring = 0; ring <= search.radius; ring++) {
-    for (const index of ringCells(shape, column, row, ring)) {
-      if (!open[index] || tried[index]) continue;
-      const area = flood(open, shape, [index]);
-      if (countSet(area) >= search.minCells) return { seed: index, area };
-      area.forEach((value, cell) => {
-        if (value) tried[cell] = 1;
-      });
-    }
-  }
-  return null;
-}
-
 /**
  * Peels thin cells (some hits, fewer than `keepAt`) off an area's outer edge, a layer at a time,
  * up to `layers` deep. Dense cells stop it, and so do empty ones (inside, an open floor).

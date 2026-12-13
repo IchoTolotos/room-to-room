@@ -84,6 +84,8 @@ The two compact runs use the same initial cloud, steps and cap. Changing RGB sel
 
 [Evaluation](../room_to_room/evaluate.py) decompresses each SPZ, renders with gsplat and compares against the prepared JPEG pixels in sRGB. PSNR uses a unit peak. SSIM uses valid 11 × 11 box windows at stride 1, averaged over RGB channels and pixels. The table averages per-photo scores. There is no per-view exposure fit. Metrics are computed before the comparison renders are encoded for the web. The seven examples are deliberately varied and include two difficult close-ups.
 
+The 95 test photos follow the original walk. The 1,416 training cameras point between 12.5° down and 13.7° up, with a vertical field of view of about 66°. A steep look down at the coffee table or up at the ceiling can expose blurry patches even inside the room. The scores above measure the photographed views.
+
 ## Make the walkthrough
 
 The [camera path](../experiments/berlin/route.json) contains seven short moves through the trained model. The first command makes the hero stills. The second renders one out-and-back loop per shot. FFmpeg packages the outbound half of each loop into the 21-second film. The README uses one full loop.

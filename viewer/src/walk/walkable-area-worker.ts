@@ -17,7 +17,7 @@ scope.onmessage = (event) => {
   readSpz(file)
     .then((cloud) => {
       const result = deriveWalkableArea(cloud, start, up);
-      const transfer = result.ok ? [result.area.reachable.buffer, result.hidden.buffer] : [];
+      const transfer = result.ok ? [result.area.clearance.buffer, result.hidden.buffer] : [];
       scope.postMessage({ result }, transfer as Transferable[]);
     })
     .catch((error: unknown) => {

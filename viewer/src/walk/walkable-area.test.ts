@@ -79,19 +79,23 @@ test("the floor, the ceiling and the eye heights come from the splats", () => {
   expect(area.eyeMax).toBeCloseTo(2.1, 1);
 });
 
-test("the camera moves freely inside the outer walls and stops before leaving the space", () => {
+test("walks and glides stop on both sides of a partition and go through the doorway", () => {
   const walk = new Walk(grid(deriveWalkableArea(cloud(apartment()), START, UP)));
   // Horizontal coordinates are (z, x) for a y-up model.
   expect(walk.canStand(1, 1)).toBe(true);
   expect(walk.canStand(2, 6)).toBe(true);
   expect(walk.canStand(2, 2)).toBe(true);
-  expect(walk.canStand(0.5, 4)).toBe(true);
+  expect(walk.canStand(0.5, 4)).toBe(false);
+  expect(walk.clamp([1, 1.6, 0.5], [6, 1.6, 0.5])[0]).toBeLessThan(3.95);
+  expect(walk.clamp([6, 1.6, 0.5], [1, 1.6, 0.5])[0]).toBeGreaterThan(4.05);
+  expect(walk.target([1, 1.6, 0.5], [1, 0, 0], [6, 0, 0.5])?.[0]).toBeLessThan(3.95);
   expect(walk.canStand(2, -0.5)).toBe(false);
   expect(walk.canStand(4.5, 2)).toBe(false);
   expect(walk.target([1, 1.6, 2], [1, -1, 0], [6, 0, 2])).toEqual([6, 1.6, 2]);
   const nearOuterWall = walk.clamp([1, 1.6, 2], [-1, 1.6, 2])[0];
-  expect(nearOuterWall).toBeGreaterThan(0);
-  expect(nearOuterWall).toBeLessThanOrEqual(0.2);
+  // The wall cell and the clearance cell are both off limits.
+  expect(nearOuterWall).toBeGreaterThanOrEqual(0.2);
+  expect(nearOuterWall).toBeLessThan(0.25);
 });
 
 test("fringe outside the outer walls and huge haze blobs are hidden; the room is kept", () => {
@@ -109,14 +113,21 @@ test("fringe outside the outer walls and huge haze blobs are hidden; the room is
   expect(result.count).toBe(splats.length);
 });
 
-test("a space whose outer wall is missing has no inside: it falls back to the model's bounds", () => {
+test("an open space has no walking area", () => {
   const result = deriveWalkableArea(cloud(apartment({ openSide: true })), START, UP);
-  expect(result).toMatchObject({ ok: false, reason: "open_boundary", area: { kind: "box" } });
+  expect(result).toMatchObject({ ok: false, reason: "open_boundary" });
 });
 
-test("too few splats to tell surfaces from haze fall back to a box around the start", () => {
+test("too few splats to find walls leaves walking disabled", () => {
   const result = deriveWalkableArea(cloud(surface([0, 0, 0], [1, 0, 1])), START, UP);
-  expect(result).toMatchObject({ ok: false, reason: "too_few_splats", area: { kind: "box" } });
+  expect(result).toMatchObject({ ok: false, reason: "too_few_splats" });
+});
+
+test("a camera inside a wall cannot walk out through either side", () => {
+  expect(deriveWalkableArea(cloud(apartment()), [4, 1.6, 0.5], UP)).toEqual({
+    ok: false,
+    reason: "start_blocked",
+  });
 });
 
 /** An SPZ v2 payload (gunzipped) for `splats`: 12 fractional position bits, no spherical harmonics. */
