@@ -1,0 +1,493 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Berlin Apartment — Room to Room</title>
+    <meta
+      name="description"
+      content="Walk through an apartment rebuilt from photographs with Gaussian splatting. Inspect the cameras behind it and compare the reconstruction with held-out photographs."
+    />
+    <meta name="theme-color" content="#b6d4f0" />
+    <link rel="icon" type="image/svg+xml" href="./mark.svg" />
+    <link rel="preload" as="image" href="./berlin/rooms/living.jpg" />
+    <link rel="stylesheet" href="./src/style.css" />
+  </head>
+  <body data-page="explore" data-mode="cover">
+    <div class="frame">
+      <header class="mast">
+        <a class="brand" data-print="ROOM TO ROOM" href="#explore" aria-label="Room to Room home"
+          >Room to Room</a
+        >
+        <nav aria-label="Main views">
+          <a href="#explore" aria-current="page">Explore</a>
+          <a href="#cameras">Camera map</a>
+          <a href="#compare">Compare</a>
+          <button id="info" aria-label="About the project">About</button>
+        </nav>
+      </header>
+      <main>
+        <section id="explore" aria-label="Explore the apartment">
+          <div class="opening">
+            <div class="eyebrow"><i data-icon="star"></i>3D Gaussian splatting</div>
+            <h1 aria-label="Berlin Apartment" data-print="BERLIN/APARTMENT">Berlin Apartment</h1>
+          </div>
+          <div class="gallery">
+            <div class="mat">
+              <div class="backdrop">
+                <img
+                  id="poster"
+                  class="poster"
+                  src="./berlin/rooms/living.jpg"
+                  alt="A reconstructed living room with two guitars, a grey sofa and sunlit windows"
+                  fetchpriority="high"
+                />
+              </div>
+              <div id="stage"></div>
+              <div class="launch">
+                <div class="split">
+                  <button id="enter" class="with-icon" disabled><i data-icon="cube"></i>Explore in 3D</button>
+                  <button
+                    id="choose"
+                    aria-expanded="false"
+                    aria-label="Model quality"
+                    aria-controls="quality"
+                    title="Model quality"
+                  >
+                    <i data-icon="down"></i>
+                  </button>
+                  <div id="quality" hidden>
+                    <span class="small-caps">Model quality</span>
+                    <button data-quality="full">Full detail <small>34.6 MB</small></button>
+                    <button data-quality="uniform">Light <small>10.8 MB</small></button>
+                  </div>
+                </div>
+              </div>
+              <button id="expand" class="icon" title="Enter fullscreen" aria-label="Enter fullscreen">
+                <i data-icon="expand"></i>
+              </button>
+              <div class="loading">
+                <span class="spinner"></span>
+                <span id="load-status" role="status"></span>
+                <button id="cancel">Cancel</button>
+              </div>
+              <div class="tools">
+                <button id="exit" class="with-icon"><i data-icon="back"></i>Exit 3D</button>
+                <span class="hint">Drag to look · Tap to move</span>
+                <button id="reset" class="icon" title="Reset viewpoint" aria-label="Reset viewpoint">
+                  <i data-icon="reset"></i>
+                </button>
+                <button id="help" class="icon" title="Movement controls" aria-label="Movement controls">
+                  <i data-icon="help"></i>
+                </button>
+              </div>
+              <span id="walk-notice" hidden></span>
+            </div>
+            <footer class="shots">
+              <div class="local-track track" hidden>
+                <label for="local-index">Local scene</label
+                ><input id="local-index" type="range" min="0" max="0" value="0" aria-label="Local camera" />
+              </div>
+              <div class="reel" role="group" aria-label="Viewpoints"></div>
+              <div class="under">
+                <div class="shot-controls">
+                  <span class="index"><b id="shot-number">01</b><em>/</em>07</span>
+                  <span id="shot-title" aria-live="polite">Living room</span>
+                </div>
+                <button id="play" class="with-icon">
+                  <i data-icon="play"></i>Play film <span class="duration">0:21</span>
+                </button>
+                <div class="arrows">
+                  <button class="arrow" id="prev" aria-label="Previous viewpoint">
+                    <i data-icon="back"></i>
+                  </button>
+                  <button class="arrow" id="next" aria-label="Next viewpoint">
+                    <i data-icon="next"></i>
+                  </button>
+                </div>
+              </div>
+            </footer>
+          </div>
+          <div class="details">
+            <p class="intro">
+              I rebuilt this apartment from 1,416 photos. Walk through it, find the cameras and see how the
+              model handles a view it never saw.
+            </p>
+            <dl class="facts">
+              <div>
+                <dt>Dataset</dt>
+                <dd>Zip-NeRF · Berlin</dd>
+              </div>
+              <div>
+                <dt>Gaussians</dt>
+                <dd>1,931,737</dd>
+              </div>
+              <div>
+                <dt>Test photos</dt>
+                <dd>95 held out</dd>
+              </div>
+            </dl>
+            <a
+              class="action"
+              href="https://github.com/IchoTolotos/room-to-room"
+              target="_blank"
+              rel="noreferrer"
+              >View on GitHub <span>↗</span></a
+            >
+          </div>
+          <article class="study">
+            <div class="lead">
+              <div class="eyebrow"><i data-icon="star"></i>Field notes</div>
+              <h2>Getting through<br />the doorway</h2>
+              <figure class="model">
+                <canvas
+                  id="cutaway"
+                  width="820"
+                  height="536"
+                  role="slider"
+                  tabindex="0"
+                  aria-valuemin="0"
+                  aria-valuemax="359"
+                  aria-valuenow="0"
+                  aria-label="Rotate the apartment cutaway"
+                ></canvas>
+                <figcaption>
+                  <button id="spin" aria-label="Pause rotation" class="round">
+                    <i data-icon="pause"></i></button
+                  ><span>Berlin · Cutaway</span>
+                </figcaption>
+              </figure>
+            </div>
+            <div class="story">
+              <h3>One room at a time</h3>
+              <p>
+                A wall is a pretty good way to hide half an apartment. When you round a corner, the camera
+                loses the objects it was tracking. I wanted to know how much overlap it would take to put the
+                rooms back together.
+              </p>
+              <p>
+                I split the Berlin capture into six groups and gave neighbouring groups 24 photos in common.
+                All six joined. When I used a single set of reference photos across the apartment, only two
+                groups connected.
+              </p>
+              <a class="action" href="#cameras" data-filter="linked">Inspect the camera map <span>→</span></a>
+              <h3>Which photos would you keep?</h3>
+              <p>
+                For a lighter model I had room for 512 photos. I wrote a selector that looks for sharp images,
+                different angles and surfaces with few observations. Then I tried taking photos at regular
+                intervals.
+              </p>
+              <p>
+                The simple version won this round. It scored 23.66 dB across the test views, against 23.24 dB
+                for my selector. You can see both results beside the full model.
+              </p>
+              <a class="action" href="#compare">Compare the renders <span>→</span></a>
+              <h3>Can a world model fill in the gaps?</h3>
+              <p>
+                In an earlier experiment I gave World Labs Chisel a set of masked views. In one, a jacket on
+                the floor came back as a tube. The colour and the stripe were right. When I trained on those
+                views, the wrong shape stayed in the room.
+              </p>
+              <p>
+                Here’s a smaller experiment you can inspect. I marked a patch in 3D around the electric guitar
+                and projected it into three views. The orange areas are what I’d ask a model to fill.
+              </p>
+              <figure class="request">
+                <div id="mask-views" class="masked"></div>
+                <figcaption>
+                  <span>Three input views</span
+                  ><button type="button" id="reveal" aria-pressed="true" aria-controls="mask-views" disabled>
+                    Hide masks
+                  </button>
+                </figcaption>
+              </figure>
+              <p>
+                Hide the masks to see the original renders. I kept generated views out of the Berlin
+                walkthrough. The code includes a local example that prepares these cameras, masks and four
+                reference photos without sending them anywhere.
+              </p>
+              <a
+                class="action"
+                href="https://github.com/IchoTolotos/room-to-room/blob/main/docs/completion.md"
+                target="_blank"
+                rel="noreferrer"
+                >Read the experiment <span>↗</span></a
+              >
+              <h3>What still breaks?</h3>
+              <p>
+                Look between the leaves in the study. The plant is so close to the camera that a small step
+                reveals a different part of the shelf behind it. The model blurs them together. That’s easy to
+                miss in a single score for the whole apartment.
+              </p>
+              <button id="study-info" class="action">Methods and downloads <span>+</span></button>
+            </div>
+          </article>
+        </section>
+        <section id="cameras" class="workspace" aria-label="Camera map" hidden>
+          <div class="map-space">
+            <div class="map-heading">
+              <span class="eyebrow"><i data-icon="layers"></i>Top view</span><span id="map-count"></span>
+            </div>
+            <div class="map-wrap">
+              <div class="plan">
+                <img id="section" alt="Cutaway of the apartment projected from the Gaussian centres" />
+                <canvas
+                  id="markers"
+                  aria-label="Choose a camera with the slider below or select a dot on the plan"
+                ></canvas>
+              </div>
+            </div>
+            <div class="track">
+              <button class="round" id="camera-prev" aria-label="Previous camera">
+                <i data-icon="back"></i>
+              </button>
+              <input
+                id="camera-index"
+                type="range"
+                min="0"
+                max="0"
+                value="0"
+                aria-label="Camera in capture order"
+              />
+              <button class="round" id="camera-next" aria-label="Next camera">
+                <i data-icon="next"></i>
+              </button>
+            </div>
+          </div>
+          <aside class="map-panel">
+            <div class="eyebrow"><i data-icon="star"></i>Photography</div>
+            <h2 data-print="CAMERA MAP" aria-label="Camera map">Camera map</h2>
+            <label class="picker"
+              ><select id="subset" aria-label="Camera selection">
+                <option value="all">All photographs</option>
+                <option value="full">Training views</option>
+                <option value="held">Held-out views</option>
+                <optgroup label="Compact training sets">
+                  <option value="uniform">Uniform sampling</option>
+                  <option value="selected">Coverage sampling</option>
+                </optgroup>
+                <optgroup label="Alignment experiment">
+                  <option value="linked">Linked groups</option>
+                  <option value="backbone">Shared backbone</option>
+                </optgroup></select
+              ><i data-icon="down"></i
+            ></label>
+            <p id="subset-note"></p>
+            <div class="camera-preview">
+              <div id="source-shot" role="img"></div>
+              <div class="camera-label">
+                <div><strong id="camera-name"></strong><small id="camera-use"></small></div>
+                <button
+                  id="from-camera"
+                  class="round"
+                  title="View this camera in 3D"
+                  aria-label="View this camera in 3D"
+                >
+                  <i data-icon="cube"></i>
+                </button>
+              </div>
+            </div>
+          </aside>
+        </section>
+        <section id="compare" class="workspace" aria-label="Compare a photograph with a rendering" hidden>
+          <div class="compare-top">
+            <div class="eyebrow"><i data-icon="star"></i>Held-out views</div>
+            <h2 data-print="PHOTO VS SPLAT" aria-label="Photo vs splat">Photo vs splat</h2>
+            <p>
+              Drag the line to compare the same camera pose. Switch models to see what the smaller training
+              sets missed.
+            </p>
+            <label class="picker"
+              ><select id="variant" aria-label="Compare model">
+                <option value="full">Full detail · 1,416 views</option>
+                <option value="uniform">Uniform · 512 views</option>
+                <option value="selected">Coverage · 512 views</option></select
+              ><i data-icon="down"></i
+            ></label>
+          </div>
+          <div class="compare-space">
+            <div class="pair" aria-busy="true">
+              <img id="render" alt="Model render" />
+              <div class="photo-frame"><img id="photo" alt="Held-out photograph" /></div>
+              <div class="tag photo-tag">Photograph</div>
+              <div class="tag render-tag">Splat</div>
+              <div class="divider">
+                <div><i data-icon="slider"></i></div>
+              </div>
+              <input aria-label="Photograph coverage" type="range" id="wipe" min="0" max="100" value="50" />
+              <span class="spinner"></span>
+            </div>
+            <div id="subjects" class="reel" role="group" aria-label="Test photographs"></div>
+            <div class="under">
+              <div class="shot-controls" aria-live="polite">
+                <strong id="subject"></strong><small id="frame-name"></small>
+              </div>
+              <div class="arrows">
+                <button class="arrow" id="match-prev" aria-label="Previous comparison">
+                  <i data-icon="back"></i>
+                </button>
+                <button class="arrow" id="match-next" aria-label="Next comparison">
+                  <i data-icon="next"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+          <div class="measurements">
+            <div class="scores">
+              <dl>
+                <dt>PSNR</dt>
+                <dd id="psnr"></dd>
+              </dl>
+              <dl>
+                <dt>SSIM</dt>
+                <dd id="ssim"></dd>
+              </dl>
+              <button id="method" aria-label="How the scores work" title="How the scores work" class="icon">
+                <i data-icon="info"></i>
+              </button>
+            </div>
+            <p id="observation"></p>
+            <button id="detail" class="action" aria-pressed="false">
+              Inspect detail <span aria-hidden="true">+</span>
+            </button>
+          </div>
+        </section>
+        <div id="problem" role="alert" hidden>
+          <span></span><button aria-label="Dismiss error"><i data-icon="close"></i></button>
+        </div>
+      </main>
+      <footer class="credits">
+        <strong>Room to Room <span>by</span> Pablo Thiermann</strong>
+        <span
+          >Berlin from
+          <a href="https://jonbarron.info/zipnerf/" target="_blank" rel="noreferrer">Zip-NeRF</a> by Barron et
+          al. ·
+          <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer"
+            >CC BY 4.0</a
+          ></span
+        >
+      </footer>
+    </div>
+    <dialog id="film" aria-label="Berlin walkthrough">
+      <button class="round close" aria-label="Close film"><i data-icon="close"></i></button>
+      <video
+        playsinline
+        controls
+        muted
+        preload="none"
+        aria-label="Silent walkthrough rendered from the full model"
+        src="./berlin/walkthrough.mp4"
+      ></video>
+    </dialog>
+    <dialog id="notes" class="paper" aria-labelledby="about-title">
+      <button class="round close" aria-label="Close notes"><i data-icon="close"></i></button>
+      <div class="eyebrow"><i data-icon="star"></i>Room to Room</div>
+      <h2 id="about-title">Berlin Apartment</h2>
+      <p>
+        How far can you walk away from a photograph before the illusion breaks? I used 1,416 images of a
+        Berlin apartment to train a 3D Gaussian splat and kept 95 others for comparison.
+      </p>
+      <p>
+        The seven starting points and the short film are new views through the full model. In 3D, Spark
+        renders the scene on your device. Choose Light for a smaller download.
+      </p>
+      <div class="downloads">
+        <a href="./berlin/apartment.spz" download><i data-icon="download"></i> Full SPZ · 34.6 MB</a
+        ><a href="./berlin/light.spz" download><i data-icon="download"></i> Light SPZ · 10.8 MB</a>
+      </div>
+      <details class="own">
+        <summary>Open your own reconstruction</summary>
+        <p>
+          Choose the SPZ from training and the matching scene manifest from preparation. Both stay on this
+          device.
+        </p>
+        <form id="own-model">
+          <label>scene.spz<input type="file" name="model" accept=".spz" required /></label>
+          <label>scene.json<input type="file" name="calibration" accept=".json" required /></label>
+          <span role="status"></span>
+          <button type="submit">Open local scene</button>
+        </form>
+      </details>
+      <h3>How to read the map</h3>
+      <p>
+        The map is a slice through the model. Each dot marks a published camera position. Filter the dots to
+        inspect two sampling strategies or see which cameras registered in a separate alignment experiment.
+      </p>
+      <h3>Credits</h3>
+      <p>
+        Reconstruction and viewer by Pablo Thiermann. Built with gsplat, Three.js and Spark. Based on the
+        <a href="https://jonbarron.info/zipnerf/" target="_blank" rel="noreferrer">Zip-NeRF</a> Berlin dataset
+        by Barron et al., via
+        <a href="https://smerf-3d.github.io/" target="_blank" rel="noreferrer">SMERF</a>. The resized photos,
+        models, renders and camera data are shared under
+        <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>.
+      </p>
+      <div class="references">
+        <a href="https://github.com/IchoTolotos/room-to-room" target="_blank" rel="noreferrer"
+          >Source on GitHub ↗</a
+        ><a href="./licenses.txt" target="_blank" rel="noreferrer">Licenses ↗</a>
+      </div>
+    </dialog>
+    <dialog id="instructions" class="paper" aria-labelledby="controls-title">
+      <button class="round close" aria-label="Close controls"><i data-icon="close"></i></button>
+      <div class="eyebrow"><i data-icon="star"></i>Explore in 3D</div>
+      <h2 id="controls-title">Moving around</h2>
+      <dl class="commands">
+        <dt>Look</dt>
+        <dd>Drag or use ← and →</dd>
+        <dt>Walk</dt>
+        <dd>Tap the floor or use W A S D</dd>
+        <dt>Zoom</dt>
+        <dd>Pinch or scroll</dd>
+        <dt>Slide</dt>
+        <dd>Shift + drag</dd>
+        <dt>Rise or lower</dt>
+        <dd>E or Q</dd>
+        <dt>Look up or down</dt>
+        <dd>Page Up or Page Down</dd>
+        <dt>Leave</dt>
+        <dd>Esc</dd>
+      </dl>
+      <p>
+        Use the arrows along the bottom to jump between cameras. The movement boundary is an estimate. Walls
+        and furniture can have gaps.
+      </p>
+    </dialog>
+    <dialog id="metrics" class="paper" aria-labelledby="metric-title">
+      <button class="round close" aria-label="Close explanation"><i data-icon="close"></i></button>
+      <div class="eyebrow"><i data-icon="star"></i>Held-out views</div>
+      <h2 id="metric-title">Reading the scores</h2>
+      <p>
+        PSNR measures pixel error in decibels. SSIM compares local contrast, brightness and structure. Higher
+        is better for both. The labels under the slider describe the current view.
+      </p>
+      <p>
+        These are averages across all 95 held-out photographs. The slider shows seven examples, including two
+        hard close-ups.
+      </p>
+      <table>
+        <thead>
+          <tr>
+            <th>Training set</th>
+            <th>PSNR</th>
+            <th>SSIM</th>
+          </tr>
+        </thead>
+        <tbody id="results"></tbody>
+      </table>
+      <p>
+        Each model uses the same initial sparse cloud. The full run also gets twice as many training steps and
+        a larger splat budget. The two 512-view runs differ only in which photographs they use.
+      </p>
+      <p>
+        Scores use the exported SPZ rendered with gsplat, before JPEG encoding. The browser uses a different
+        rasterizer. All camera poses came from the published calibration, which includes the test views.
+      </p>
+    </dialog>
+    <noscript
+      >Enable JavaScript to walk the apartment, or
+      <a href="./berlin/walkthrough.mp4">watch the film</a>.</noscript
+    >
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>

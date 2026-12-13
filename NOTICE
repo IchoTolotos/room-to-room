@@ -1,0 +1,20 @@
+Room to Room
+Copyright 2026 Pablo Thiermann and contributors
+
+Original software is licensed under the Apache License, Version 2.0.
+See LICENSE for the full text and THIRD_PARTY.md for dependency notices.
+
+The Berlin images and cameras originate from the Zip-NeRF dataset by Jonathan
+T. Barron, Ben Mildenhall, Dor Verbin, Pratul P. Srinivasan and Peter Hedman.
+Source https://jonbarron.info/zipnerf/
+Undistorted distribution https://smerf-3d.github.io/
+License https://creativecommons.org/licenses/by/4.0/
+
+The project resizes and re-encodes photos, transforms and subsets cameras,
+estimates poses, trains and quantizes Gaussian models, and renders new
+views, a cutaway, a film and an animated preview. Berlin data, media,
+models and derived experiment artifacts are shared under CC BY 4.0.
+See DATA.md for file boundaries and reusable credit.
+
+The SPZ codec follows the Niantic Labs and Adobe reference format.
+See licenses/spz.txt for the MIT notice.

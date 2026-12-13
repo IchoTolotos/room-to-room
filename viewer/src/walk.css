@@ -1,0 +1,300 @@
+/* Entering the scene removes the article from layout so the canvas sees the real viewport. */
+body:not([data-mode="live"]) .tools,
+body:not([data-mode="loading"]) .loading,
+body:not([data-mode="cover"]) :is(.mast, .opening, .details, .study, .credits, .launch, #play),
+body[data-mode="loading"] :is(.shots, #expand),
+body[data-mode="live"] .backdrop {
+  display: none;
+}
+body:not([data-mode="cover"]) {
+  overflow: hidden;
+  background: var(--ink);
+}
+body:not([data-mode="cover"]) .frame {
+  container-type: normal;
+  max-width: none;
+  min-height: 0;
+}
+body:not([data-mode="cover"]) #explore {
+  margin: 0;
+  display: block;
+}
+body:not([data-mode="cover"]) .gallery,
+.gallery:fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  isolation: isolate;
+  color: var(--ice);
+  background: var(--ink);
+  width: 100%;
+  height: 100%;
+}
+body:not([data-mode="cover"]) .mat {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+}
+body[data-mode="cover"] .gallery:fullscreen {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+body[data-mode="cover"] .gallery:fullscreen .mat {
+  width: min(100vw, calc((100dvh - clamp(115px, 14vw, 176px)) * 16 / 9));
+}
+body[data-mode="cover"] .gallery:fullscreen .shots {
+  width: min(92vw, 840px);
+}
+body[data-mode="cover"] .gallery:fullscreen .launch {
+  color: var(--ink);
+}
+body:not([data-mode="live"]) #stage {
+  visibility: hidden;
+}
+body[data-mode="live"] #stage canvas {
+  cursor: grab;
+  outline: none;
+  touch-action: none;
+}
+body[data-mode="live"] #stage canvas:active {
+  cursor: grabbing;
+}
+.loading {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 15px;
+  background: #101729ba;
+  color: white;
+  font-size: clamp(17px, 2.1vw, 24px);
+  font-weight: 550;
+}
+.loading button {
+  font-size: 0.84em;
+  border-bottom: 1px solid;
+  padding: 0.4em 0 0.1em;
+}
+.spinner {
+  display: block;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 3px solid #ffffff44;
+  border-top-color: var(--sun);
+  animation: turn 1s linear infinite;
+}
+@keyframes turn {
+  to {
+    rotate: 1turn;
+  }
+}
+.tools {
+  pointer-events: none;
+  position: absolute;
+  inset: max(18px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) auto
+    max(20px, env(safe-area-inset-left));
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.tools button,
+body[data-mode="live"] #expand {
+  pointer-events: auto;
+  background: var(--ice);
+  color: var(--ink);
+  box-shadow: 3px 3px var(--ink);
+}
+.tools button:hover,
+body[data-mode="live"] #expand:hover {
+  background: #d1e8ff;
+}
+.tools #exit,
+.tools #exit:hover {
+  padding: 0 16px;
+  gap: 8px;
+  height: 42px;
+  font-size: 17px;
+  font-weight: 650;
+  background: var(--sun);
+}
+.tools #exit i {
+  transition: translate 0.18s;
+}
+.tools #exit:hover i {
+  translate: -0.14em 0;
+}
+.hint {
+  background: #0e1426bc;
+  color: white;
+  padding: 0.65em 1em;
+  font-size: 15px;
+  letter-spacing: -0.01em;
+  position: absolute;
+  left: 50%;
+  translate: -50% 0;
+}
+.tools #reset {
+  margin-left: auto;
+}
+.tools .icon,
+body[data-mode="live"] #expand {
+  width: 42px;
+  height: 42px;
+  font-size: 20px;
+  filter: none;
+}
+.tools #help {
+  margin-right: 52px;
+}
+body[data-mode="live"] #expand {
+  right: max(20px, env(safe-area-inset-right));
+  top: max(18px, env(safe-area-inset-top));
+  z-index: 1;
+}
+#walk-notice {
+  display: block;
+  position: absolute;
+  top: 76px;
+  left: 50%;
+  translate: -50% 0;
+  width: max-content;
+  max-width: 90%;
+  font-size: 14px;
+  padding: 0.6em 1em;
+  background: var(--ink);
+  color: var(--ice);
+  pointer-events: none;
+}
+body[data-mode="live"] .shots {
+  position: absolute;
+  bottom: max(18px, env(safe-area-inset-bottom));
+  left: 50%;
+  translate: -50%;
+  width: min(90vw, 720px);
+  background: #101728dc;
+  color: white;
+  padding: 13px 15px 3px;
+}
+body[data-mode="live"] .reel {
+  margin: 0;
+  gap: 10px;
+}
+body[data-mode="live"] .reel button {
+  aspect-ratio: 2;
+}
+body[data-mode="live"] .reel [aria-pressed="true"]::after {
+  top: calc(100% + 3px);
+  height: 3px;
+}
+body[data-mode="live"] .under {
+  margin-top: 7px;
+  font-size: 16px;
+}
+body[data-mode="live"] .arrow {
+  font-size: 24px;
+  width: 40px;
+}
+body[data-mode="live"] .local-track {
+  gap: 15px;
+  margin-top: -3px;
+}
+.local-track label {
+  white-space: nowrap;
+  font-size: 15px;
+}
+body[data-mode="live"] .local-track input {
+  --rail: #ffffff55;
+}
+body[data-local="true"] .under {
+  margin-top: 0;
+  border-top: 1px solid #ffffff55;
+}
+@media (max-width: 700px) {
+  .hint {
+    display: none;
+  }
+  .tools {
+    inset: max(12px, env(safe-area-inset-top)) 12px auto;
+  }
+  #exit.with-icon {
+    padding: 0 11px;
+    font-size: 15px;
+  }
+  body[data-mode="live"] #expand {
+    top: max(12px, env(safe-area-inset-top));
+    right: 12px;
+  }
+  body[data-mode="live"] .shots {
+    bottom: max(12px, env(safe-area-inset-bottom));
+    width: 94vw;
+    padding: 9px 10px 0;
+  }
+  body[data-mode="live"] .reel {
+    gap: 6px;
+  }
+  body[data-mode="live"] .reel button {
+    aspect-ratio: 1.13;
+  }
+  body[data-mode="live"] .under {
+    font-size: 14px;
+  }
+  body[data-mode="cover"] .gallery:fullscreen .shots {
+    margin-top: 1.5cqw;
+  }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .tools {
+    top: 10px;
+  }
+  body[data-mode="live"] #expand {
+    top: 10px;
+  }
+  body[data-mode="live"] .shots {
+    bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: min(95vw, 860px);
+    padding: 8px 12px;
+  }
+  body[data-mode="live"] .reel {
+    flex: 1;
+  }
+  body[data-mode="live"] .reel button {
+    aspect-ratio: 1.85;
+  }
+  body[data-mode="live"] .under {
+    margin: 0;
+    gap: 10px;
+    font-size: 14px;
+  }
+  body[data-mode="live"] .index {
+    display: none;
+  }
+  body[data-mode="live"] .local-track {
+    flex: 1;
+    min-width: 0;
+  }
+  .hint {
+    display: none;
+  }
+}
+@media (max-height: 450px) and (orientation: landscape) {
+  body[data-mode="cover"] .gallery:fullscreen .mat {
+    width: 100%;
+    height: 100%;
+  }
+  .gallery:fullscreen .poster {
+    object-fit: contain;
+  }
+  body[data-mode="cover"] .gallery:fullscreen .shots {
+    display: none;
+  }
+}

@@ -1,0 +1,28 @@
+# Software and data credits
+
+The original code is [Apache-2.0](LICENSE). Berlin examples carry [CC BY 4.0 attribution](DATA.md). This is an integration of existing research tools. Credit for the models, algorithms and libraries belongs to their authors.
+
+## In the browser
+
+The static build ships a [license file](viewer/public/licenses.txt) with the browser dependencies. Keep it alongside the viewer. Run `npm run credits` after updating those packages.
+
+| Component | Purpose | License |
+| --- | --- | --- |
+| [Spark](https://github.com/sparkjsdev/spark) | Browser renderer, decoding and depth sorting | MIT, World Labs Technologies, Inc. |
+| [Three.js](https://github.com/mrdoob/three.js) | Camera, transforms and WebGL | MIT, three.js authors |
+| [fflate](https://github.com/101arrowz/fflate) | Compression code bundled by Spark | [MIT](licenses/fflate.txt), Arjun Barrett |
+
+## In reconstruction and training
+
+The Python packages are installed separately. No dependency source trees, binary extensions, pretrained checkpoints or proprietary SDKs are vendored here.
+
+- [COLMAP](https://github.com/colmap/colmap) and PyCOLMAP supply structure from motion, camera models and triangulation. See [COLMAP's license and third-party terms](https://github.com/colmap/colmap/blob/main/COPYING.txt). The multi-group experiment uses the incremental mapper and the global mapper originating in [GLOMAP](https://github.com/colmap/glomap).
+- [gsplat](https://github.com/nerfstudio-project/gsplat/tree/v1.5.3) provides the rasterizer and MCMC strategy under [Apache-2.0](https://github.com/nerfstudio-project/gsplat/blob/v1.5.3/LICENSE), copyright 2025 Nerfstudio Team. This trainer calls its public Python APIs. The original [3D Gaussian Splatting paper](https://repo-sam.inria.fr/fungraph/3d-gaussian-splatting/) and [MCMC paper](https://3dgs-mcmc.github.io/) describe the core rendering and densification ideas.
+- [SPZ](https://github.com/nianticlabs/spz) defines the compact binary layout. The NumPy codec implements the version 3 subset. The worker reads centres, opacity and radii. See the [MIT notice](licenses/spz.txt) for Niantic Labs and Adobe.
+- The optional phone solver uses [OpenCV](https://github.com/opencv/opencv), [Kornia](https://github.com/kornia/kornia), [ALIKED](https://github.com/Shiaoming/ALIKED) (BSD-3-Clause) and [LightGlue](https://github.com/cvg/LightGlue) (Apache-2.0 for the code and LightGlue weights). The explicit weights command downloads only ALIKED N16 and its LightGlue matcher, with pinned SHA-256 digests. Other feature extractors can have different terms.
+- [NumPy](https://numpy.org/), [SciPy](https://scipy.org/), [Pillow](https://python-pillow.org/) and [PyTorch](https://pytorch.org/) provide numerical, image and tensor operations. [FFmpeg](https://ffmpeg.org/) is an external tool for encoding the showcase. Building CUDA extensions also requires a compatible NVIDIA toolchain.
+- The optional [Chisel adapter](https://docs.atlas.worldlabs.ai/inpainting) implements local file preparation for a documented World Labs Atlas interface. Service access and output use are governed by the [provider terms](https://docs.atlas.worldlabs.ai/terms-of-service). No credentials, uploads or inference calls are required to use this repository.
+
+## Distribution boundary
+
+This repository excludes the research-only LiteGS implementation and patches against it. Its [license](https://github.com/MooreThreads/LiteGS/blob/25feb5302baa4f90000b2edfa696798d31ee6303/LICENSE.md) limits use and sublicensing. Attribution alone would not bring those files under Apache-2.0. No commercial world-model output is included.

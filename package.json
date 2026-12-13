@@ -1,0 +1,42 @@
+{
+  "name": "room-to-room",
+  "version": "0.1.0",
+  "license": "Apache-2.0",
+  "description": "Walk through a Gaussian reconstruction and inspect the cameras that built it.",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "^22.13.0 || >=24.0.0"
+  },
+  "scripts": {
+    "dev": "vite viewer",
+    "build": "vite build viewer",
+    "preview": "vite preview viewer",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "lint": "tsc --noEmit && prettier --check reconstruction capture viewer/src viewer/index.html scripts tests/web experiments/desk",
+    "format": "prettier --write reconstruction capture viewer/src viewer/index.html scripts tests/web experiments/desk",
+    "test:browser": "playwright test",
+    "alignment": "tsx scripts/alignment.ts",
+    "gaps": "tsx experiments/desk/demo.ts",
+    "replay": "tsx scripts/replay.ts",
+    "credits": "node scripts/credits.mjs",
+    "portable": "node scripts/portable.mjs",
+    "test:portable": "node scripts/verify-portable.mjs"
+  },
+  "dependencies": {
+    "@sparkjsdev/spark": "2.4.0",
+    "three": "0.186.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.0",
+    "@types/node": "22.20.8",
+    "@types/three": "0.186.0",
+    "happy-dom": "21.0.4",
+    "prettier": "3.10.2",
+    "tsx": "4.23.16",
+    "typescript": "7.0.2",
+    "vite": "8.4.2",
+    "vitest": "5.1.2"
+  }
+}

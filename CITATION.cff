@@ -1,0 +1,14 @@
+cff-version: 1.2.0
+message: "Please cite Room to Room when using its code and credit the Zip-NeRF authors when using Berlin data."
+type: software
+title: "Room to Room"
+authors:
+  - family-names: "Thiermann"
+    given-names: "Pablo"
+repository-code: "https://github.com/IchoTolotos/room-to-room"
+license: Apache-2.0
+keywords:
+  - Gaussian splatting
+  - structure from motion
+  - bundle adjustment
+  - camera registration

@@ -1,0 +1,24 @@
+{
+  "steps": 24000,
+  "cap": 600000,
+  "degree": 1,
+  "seed": 42,
+  "training": 512,
+  "holdout": 95,
+  "depth": false,
+  "teachers": 0,
+  "extent": 6.6477864157335524,
+  "gpu": "NVIDIA GeForce RTX 4090",
+  "torch": "2.9.1+cu128",
+  "gsplat": "1.5.3",
+  "cuda": "12.8",
+  "scene_sha256": "5d63ca244712154aaec8c5eef161d8352852450e29df48ad8fe63336ece6328a",
+  "selection_sha256": "68c83a73d4be0d1eb49ba8cfc3d89968cea5857826c8240da47f463ed0829f91",
+  "elapsed_seconds": 199.82,
+  "peak_vram_bytes": 670371840,
+  "export": {
+    "gaussians": 594278,
+    "bytes": 10833203,
+    "sha256": "10195df49275a32d9c3760e023dc1c746060ae1b1891e52d2315afad907a73a4"
+  }
+}
