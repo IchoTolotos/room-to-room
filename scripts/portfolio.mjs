@@ -32,8 +32,15 @@ doc.head.insertAdjacentHTML(
     <meta property="og:title" content="Room to Room · Pablo Thiermann">
     <meta property="og:description" content="Walk through a Berlin apartment rebuilt from 1,416 photographs. Compare the reconstruction with views the model never saw.">
     <meta property="og:type" content="website">
-    <meta property="og:image" content="${url}/berlin/rooms/living.jpg">
+    <meta property="og:image" content="https://www.pablothiermann.com/share/room-to-room.png">
+    <meta property="og:image:type" content="image/png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Room to Room · A cutaway of the Berlin apartment">
     <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Room to Room · Pablo Thiermann">
+    <meta name="twitter:description" content="Walk through a Berlin apartment rebuilt from 1,416 photographs.">
+    <meta name="twitter:image" content="https://www.pablothiermann.com/share/room-to-room.png">
     <style>
       .mast .back {display:flex;align-items:center;min-height:44px;gap:.45em;font-size:max(15px,1.52cqw);font-weight:550;letter-spacing:-.03em}
       .back svg {width:1em;height:1em}
