@@ -128,9 +128,7 @@ test("open a local SPZ and its scene cameras without uploading them", async ({ p
   expect(await errorToPoster(page, "living")).toBeLessThan(22);
   await page.getByRole("slider", { name: "Local camera" }).press("End");
   await expect(page.getByText("Camera 2 of 2")).toBeVisible();
-  await expect
-    .poll(() => errorToPoster(page, "dining"), { timeout: full ? 180_000 : 40_000 })
-    .toBeLessThan(22);
+  await expect.poll(() => errorToPoster(page, "dining"), { timeout: 40_000 }).toBeLessThan(22);
   await page.keyboard.press("Escape");
   await expect(page.getByRole("button", { name: "Living room", exact: true })).toBeVisible();
   expect(models).toEqual([]);
