@@ -88,7 +88,7 @@ The [trainer](../room_to_room/train.py) starts at sparse points or back-projecte
 
 ## View and export
 
-Open **About → Open your own reconstruction** in the [viewer](../README.md#take-a-walk). Choose `outputs/run/scene.spz` and `outputs/bundle/scene.json`. The camera slider follows the bundle. The scene and manifest must belong together. The browser uses a centred perspective camera and a movement estimate derived from the splats. For calibrated image comparisons, use the CUDA renderer below.
+Open **About → Open your own reconstruction** in the [viewer](../README.md#run-the-viewer). Choose `outputs/run/scene.spz` and `outputs/bundle/scene.json`. The camera slider follows the bundle. The scene and manifest must belong together. The browser uses a centred perspective camera and a movement estimate derived from the splats. For calibrated image comparisons, use the CUDA renderer below.
 
 ```sh
 room-to-room ply outputs/run/scene.spz outputs/gaussians.ply

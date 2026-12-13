@@ -1,6 +1,6 @@
-# Berlin, from room to room
+# Berlin reconstruction and camera alignment
 
-The walk in the [viewer](../README.md#take-a-walk) and the room-joining experiment ask different questions. For the walk, I used the published camera solution so I could study the splats. For the experiment, I threw away the solved camera poses and 3D points at the mapper boundary and asked how to connect smaller solves.
+The models in the [viewer](../README.md#run-the-viewer) use the published Zip-NeRF camera poses. In a separate experiment, I used 2D feature tracks to estimate poses in six groups and compared two ways to align them.
 
 ## Source files
 
@@ -22,7 +22,7 @@ The prepared bundle has 1,511 calibrated images at 1,600 × 912. Sorted by filen
 
 ## Joining the rooms
 
-### What gets to see the answer?
+### Inputs to the camera solver
 
 The [group list](../experiments/berlin/groups.json) encodes 20 runs of `[group index, photo count]` in capture order. The six groups follow regions of the reference trajectory. Treat them as given labels for this experiment. They are approximate spatial groups, so a change of group need not be a literal doorway.
 

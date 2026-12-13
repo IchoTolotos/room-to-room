@@ -2,7 +2,8 @@
   "name": "room-to-room",
   "version": "0.1.0",
   "license": "Apache-2.0",
-  "description": "Walk through a Gaussian reconstruction and inspect the cameras that built it.",
+  "description": "WebGL viewer for 3D Gaussian splats of indoor scenes.",
+  "homepage": "https://www.pablothiermann.com/room-to-room",
   "private": true,
   "type": "module",
   "engines": {

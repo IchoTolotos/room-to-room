@@ -1,16 +1,14 @@
-# What belongs behind the mask?
+# Masked views for world models
 
-If the camera never made it behind the door, a world model can offer a plausible image. A plausible image can put the hinge on the wrong side. Once that image enters training, even several neighbouring views can agree on the same error.
-
-In an earlier trial I followed a striped jacket across a sequence. A completion caught the stripe, changed the outline and smoothed away the fabric. The reconstruction then reproduced the invented shape from nearby angles. I now keep a set of real photographs outside the experiment and inspect specific objects across them. All three [Berlin training runs](berlin.md#reproduce-the-models) use real RGB supervision only.
+In one trial a world model reproduced the stripe on a jacket but changed its shape. After training on those images, the splat showed the same error from several angles. I now check completions against held-out photos. The three [Berlin models](berlin.md#reproduce-the-models) use only real photos for training.
 
 ## Remove the guitar in three views
 
 <img src="../viewer/public/berlin/completion/living-0000.jpg" width="32%" alt="Start of the living room camera move" /> <img src="../viewer/public/berlin/completion/living-0045.jpg" width="32%" alt="Halfway through the outward move" /> <img src="../viewer/public/berlin/completion/living-0090.jpg" width="32%" alt="The far end of the move" />
 
-These are unmodified views of the trained splat, resized for the exercise. In the [viewer](../README.md#take-a-walk), scroll to the guitar in the field notes. Toggle the masks and watch the patch move with the object.
+The [viewer](../README.md#run-the-viewer) shows how the mask follows the guitar across these three renders. Toggle the masks in the field notes to see the original pixels.
 
-Run this example on a CPU with the [base Python package](reconstruction.md#environment) installed. It takes the included images and cameras and prepares a local inpainting request. There is no account, upload, download or inference step.
+With the [base Python package](reconstruction.md#environment) installed, run the following command on a CPU. It prepares the inpainting request locally without contacting the service.
 
 ```sh
 python -m experiments.berlin.mask outputs/guitar

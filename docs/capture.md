@@ -1,14 +1,8 @@
-# What should I photograph next?
+# Capture guidance and phone depth
 
-A phone can collect hundreds of nearly identical images without ever seeing the underside of a desk. There are three separate decisions to make during a capture.
+The TypeScript code selects keyframes, tracks which surfaces the camera has seen and suggests where to move next. The Python solver refines camera poses from photographs and synchronized depth maps.
 
-1. Is this frame sharp enough and different enough to keep?
-2. Have I seen the same surfaces from useful angles?
-3. Is there still a place I could see if I moved?
-
-The TypeScript modules take measurements as input. They have no dependency on a camera application or cloud service. The Python path starts one step later with photographs, poses and synchronized depth.
-
-## Try a room without a phone
+## Simulate a gap in coverage
 
 ```sh
 npm ci
@@ -19,9 +13,9 @@ npm run gaps
 
 The [simulation](../experiments/desk/room.ts) puts a desk against the wall of a 4 × 4 m room. A virtual camera makes three passes around it at chest height, looking level, up and down. A ray marcher produces 256 × 192 depth maps with a small deterministic perturbation.
 
-All 96 images leave a strip under the desk unseen. The tracker suggests holding the camera 0.50 m above the floor, near the front of the desk. Two additional views give evidence for 11 of the 13 target cells. The remaining two stay orange. The simulation tests whether a suggestion can clear a specific gap. It says nothing about the reliability of a physical depth sensor.
+After 96 frames, the camera still hasn’t seen 13 cells under the desk. The tracker suggests lowering the camera to 50 cm above the floor. Two more views cover 11 cells. The two remaining gaps appear in orange.
 
-The scene definition and the [diagram generator](../experiments/desk/demo.ts) are editable. Run `npm run gaps -- --write` to replace the diagram after a change. The normal command checks it against a fresh simulation.
+This simulation tests the tracker with synthetic depth. To update the [diagram](../experiments/desk/demo.ts) after changing the scene, run `npm run gaps -- --write`. Without `--write`, the command checks the existing diagram.
 
 ## Use the capture controls
 

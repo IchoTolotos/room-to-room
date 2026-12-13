@@ -19,7 +19,17 @@ npm run credits -- --check
 - [Replay](../scripts/replay.ts) recomputes the camera joins from frozen solves. [Gaps](../experiments/desk/demo.ts) runs a synthetic depth sequence and compares the resulting diagram to the one in the guide.
 - [Credits](../scripts/credits.mjs) compares the packaged notices to the installed dependencies and the project’s licenses. Run `npm run credits` after changing those inputs and review the diff.
 
-### Run the actual viewer
+### Viewer builds
+
+After `npm ci`, choose a build from the table. Both static builds write to the same directory.
+
+| Command | Output |
+| --- | --- |
+| `npm run build` | Static viewer in `viewer/dist/`. Run `npm run preview` to check it locally. |
+| `npm run portable` | Offline viewer in `outputs/room-to-room.html`. Open the file directly in a browser. |
+| `npm run build:portfolio` | [Portfolio demo](https://www.pablothiermann.com/room-to-room) with site navigation. Serve `viewer/dist/index.html` at `/room-to-room` and its assets under `/room-to-room/`. |
+
+### Browser tests
 
 ```sh
 npx playwright install chromium
