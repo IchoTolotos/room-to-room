@@ -16,16 +16,26 @@ The [script](../experiments/berlin/rooms.py) recomputes the room assignments fro
 
 ## Browser editions
 
-The viewer fetches one SPZ when you enter 3D. Light is the default. The [manifest](../viewer/public/berlin/index.json) lists both files and their checksums under `walk`. The photo comparisons use the original 7,842,077 splats. The cutaway and film come from [earlier runs](berlin.md).
+The browser model keeps 3.4 million splats and their view-dependent colour. In the previous 9.9 MB export, fixed colours and aggressive pruning blurred the floorboards and bicycle when looking from the hall into the study.
 
-| Edition | Download | Splats | PSNR vs. original render |
-| --- | ---: | ---: | ---: |
-| [Light](../viewer/public/berlin/light-49aa007e.spz) | 9.92 MB | 874,955 | 28.16 dB |
-| [Detail](../viewer/public/berlin/detail-ed081423.spz) | 19.94 MB | 1,639,981 | 31.27 dB |
+**By room** loads the shared layer and the starting region together. Crossing a boundary or choosing a viewpoint loads the next region once. **All rooms** loads the same four files up front. The [manifest](../viewer/public/berlin/index.json) contains the checksums.
 
-I ranked splats by their visible contribution in 284 views. Removing the rest left dark patches on the rug and walls. I gave more weight to splats in those patches, then used five passes to fit fixed colours and adjust sizes against 195 renders of the original. I rounded the SPZ parameters to improve gzip compression and removed splats that rounded to zero opacity. Both editions lose some fine texture and view-dependent reflections.
+| Starting view | Initial download | Splats |
+| --- | ---: | ---: |
+| Living room, dining table or doorway | 29.0 MB | 1,887,226 |
+| Hallway or bedroom | 24.2 MB | 1,578,000 |
+| Study or reading corner | 32.5 MB | 2,122,932 |
+| All rooms | 52.1 MB | 3,400,000 |
 
-The numbers above measure compression error. I rendered the centre crop at 800 × 456 with the same CPU renderer for all three models and averaged RGB PSNR over the 95 validation cameras. The reference here is the original model. The [training scores](../experiments/berlin/results/rooms/scores.json) use real photos.
+I ranked the original splats by visibility, projected area and opacity across 284 views and kept 1.3 million. I compared the result with the full model at 254 training and walkthrough viewpoints. I added back 1 million splats where the images differed most, then repeated the comparison to restore another 1.1 million. I rounded the SPZ parameters and kept first-order spherical harmonics.
+
+The shared layer includes the hallway and surfaces visible from other rooms, such as the bathroom tiles through the open door. I checked visibility from 472 training cameras and 18 walkthrough views. Each splat belongs to just one file. The [walking limits](../viewer/src/walk/berlin.ts) are independent of these files.
+
+Across the 95 held-out cameras, mean RGB PSNR against the original model was 39.59 dB with just the starting region and shared layer, and 39.60 dB with all rooms. I rendered the central 800 × 456 crop with the same CPU renderer for both sides. This measures compression error. The [training scores](../experiments/berlin/results/rooms/scores.json) compare against real photos.
+
+For Berlin, Spark sorts splats by camera depth and adds a variance of 0.3 pixels squared before projection filtering, without reducing opacity. The [browser test](../tests/web/renderer.spec.ts) compares the floor and bicycle at full screen with a [reference render](../tests/web/fixtures/study-door.jpg) from the full model.
+
+The photo comparisons use the original 7,842,077 splats. The cutaway and film come from [earlier runs](berlin.md).
 
 ## Training
 

@@ -233,17 +233,13 @@ def showcase(bundle, full, uniform, selected, posters, sequence, film, results, 
             raise ValueError(f"{key} does not match the recorded export")
         stats[key] = {**meta["export"], "training": meta["training"], "steps": meta["steps"]}
     shutil.copyfile(full / "scene.spz", out / "apartment.spz")
-    shutil.copyfile(uniform / "scene.spz", out / "light.spz")
     shutil.copyfile(film, out / "walkthrough.mp4")
     save(
         out / "index.json",
         dict(
             rooms=gallery(out, posters),
             models=stats,
-            walk=dict(
-                light={**stats["uniform"], "file": "light.spz"},
-                detail={**stats["full"], "file": "apartment.spz"},
-            ),
+            walk=dict(core={**stats["full"], "file": "apartment.spz"}),
             **match_photos(out, bundle, models),
         ),
     )

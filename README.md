@@ -10,7 +10,7 @@ I trained six overlapping rooms in [LiteGS](https://github.com/MooreThreads/Lite
 
 ## Run the viewer
 
-Use Node.js 24 and a browser with WebGL 2. The viewer loads [Light](viewer/public/berlin/light-49aa007e.spz) (9.9 MB) when you enter 3D. For more detail, choose [Detail](viewer/public/berlin/detail-ed081423.spz) (19.9 MB) from the arrow beside **Explore in 3D**.
+Use Node.js 24 and a browser with WebGL 2. Entering the living room loads 29 MB. The viewer fetches more detail as you move. Choose **All rooms** beside **Explore in 3D** to load the entire [browser model](docs/six-rooms.md#browser-editions) at once (52.1 MB).
 
 ```sh
 npm ci

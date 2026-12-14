@@ -27,8 +27,10 @@ outputs/
 *.ckpt
 *.ply
 *.spz
-!viewer/public/berlin/light-*.spz
-!viewer/public/berlin/detail-*.spz
+!viewer/public/berlin/core-*.spz
+!viewer/public/berlin/living-*.spz
+!viewer/public/berlin/west-*.spz
+!viewer/public/berlin/bedroom-*.spz
 /datasets
 test-results/
 playwright-report/

@@ -87,18 +87,25 @@ def test_six_room_training_uses_every_training_camera_and_no_validation_cameras(
     assert len(set().union(*groups.values())) == 1416
 
 
-@pytest.mark.parametrize(
-    "quality,limit,count", [("light", 10_000_000, 874_955), ("detail", 20_000_000, 1_639_981)]
-)
-def test_walkthrough_matches_manifest_and_download_budget(quality, limit, count):
-    info = read(ASSETS / "index.json")["walk"][quality]
+def test_walkthrough_download_budget():
+    files = read(ASSETS / "index.json")["walk"]
+    assert set(files) == {"core", "west", "living", "bedroom"}
+    assert sum(part["gaussians"] for part in files.values()) == 3_400_000
+    assert sum(part["bytes"] for part in files.values()) < 53_000_000
+    assert files["core"]["bytes"] + files["living"]["bytes"] < 30_000_000
+    assert all(files["core"]["bytes"] + files[key]["bytes"] < 33_000_000 for key in files if key != "core")
+
+
+@pytest.mark.parametrize("part", ["core", "living", "west", "bedroom"])
+def test_walkthrough_preserves_directional_colour_and_matches_manifest(part):
+    info = read(ASSETS / "index.json")["walk"][part]
     model = ASSETS / info["file"]
-    assert model.stat().st_size == info["bytes"] <= limit
+    assert model.stat().st_size == info["bytes"]
     assert digest(model) == info["sha256"]
-    assert model.name == f"{quality}-{info['sha256'][:8]}.spz"
-    assert info["gaussians"] == count
+    assert model.name == f"{part}-{info['sha256'][:8]}.spz"
+    count = info["gaussians"]
     with gzip.open(model, "rb") as stream:
-        assert HEADER.unpack(stream.read(HEADER.size)) == (b"NGSP", 3, count, 0, 12, 0, 0)
+        assert HEADER.unpack(stream.read(HEADER.size)) == (b"NGSP", 3, count, 1, 12, 0, 0)
         # SPZ stores three 24-bit coordinates per splat before the opacity plane.
         stream.seek(HEADER.size + count * 9)
         opacity = stream.read(count)
@@ -110,8 +117,7 @@ def test_the_static_site_contains_exactly_the_intended_assets():
     photos = read(ASSETS / "cameras/index.json")
     inventory = {
         "index.json",
-        guide["walk"]["light"]["file"],
-        guide["walk"]["detail"]["file"],
+        *(item["file"] for item in guide["walk"].values()),
         "walkthrough.mp4",
         "cameras/index.json",
         "cameras/cutaway.bin",

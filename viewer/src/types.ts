@@ -3,7 +3,9 @@ import type { ScanViewerPose } from "../../reconstruction/types";
 export type Viewpoint = { pose: ScanViewerPose; label: string; fov: number };
 export type Room = Viewpoint & { id: string };
 export type Model = "full" | "uniform" | "selected";
-export type Quality = "light" | "detail";
+export type LoadingMode = "nearby" | "all";
+export type Region = "living" | "west" | "bedroom";
+type Part = Pick<Run, "bytes" | "gaussians" | "sha256"> & { file: string };
 type Score = { psnr: number; ssim: number };
 type Results = Record<Model, Score>;
 type Match = { detail: [number, number]; note: string; id: number; label: string; scores: Results };
@@ -13,5 +15,5 @@ export type Guide = {
   matches: Match[];
   means: Results;
   models: Record<Model, Run>;
-  walk: Record<Quality, Pick<Run, "bytes" | "gaussians" | "sha256"> & { file: string }>;
+  walk: { core: Part } & Partial<Record<Region, Part>>;
 };

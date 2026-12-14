@@ -5,6 +5,9 @@ import type * as ThreeModule from "three";
 
 import type { ScanViewerPose } from "../../../reconstruction/types";
 
+import { berlin } from "../assets";
+import type { Guide, LoadingMode, Region } from "../types";
+import { initialRegions, regionAt } from "./regions";
 import { frameLoop } from "./frame-loop";
 import { attachViewerControls, type ViewerMotion } from "./controls";
 import { berlinFloor } from "./berlin";
@@ -228,7 +231,11 @@ function stepGlide(rig: Rig, glide: Glide, time: number): boolean {
 }
 
 /** Downloads the model once: the renderer and the walkable-area worker both read these bytes. */
-async function fetchModel({ url, bytes, signal }: SceneInput): Promise<ArrayBuffer> {
+async function fetchModel({
+  url,
+  bytes,
+  signal,
+}: Pick<SceneInput, "url" | "bytes" | "signal">): Promise<ArrayBuffer> {
   const response = await fetch(url, { signal });
   if (!response.ok) throw new Error(`Model download failed with HTTP ${response.status}`);
   const model = await response.arrayBuffer();
@@ -361,7 +368,12 @@ type SceneInput = {
   startPose: ScanViewerPose | null;
   startFov?: number;
   trimFringe?: boolean;
-  floorPlan?: "berlin";
+  berlin?: {
+    files: Guide["walk"];
+    mode: LoadingMode;
+    onLoading: (active: boolean) => void;
+    onError: (error: unknown) => void;
+  };
   eyeRange?: [number, number];
   onDecoded?: () => void;
   onFirstKeyboardMove?: () => void;
@@ -379,14 +391,20 @@ type Renderers = {
 };
 
 /** The renderer, scene and camera rig, before any model. */
-function createStage(THREE: Three, spark: Spark, canvas: HTMLCanvasElement): Renderers {
-  const { renderer, gl } = createRenderer(THREE, canvas);
+function createStage(THREE: Three, spark: Spark, input: SceneInput): Renderers {
+  const { renderer, gl } = createRenderer(THREE, input.canvas);
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(WIDEST_FOV, 1, 0.05, 200);
   const rig = new THREE.Group();
   rig.add(camera);
   scene.add(rig);
-  const sparkRenderer = new spark.SparkRenderer({ renderer });
+  // Berlin was fitted with camera-depth ordering and a 0.3 pixel variance
+  // floor without opacity compensation. Radial sorting smears the floor at grazing angles.
+  const sparkRenderer = new spark.SparkRenderer(
+    input.berlin
+      ? { renderer, preBlurAmount: 0.3, blurAmount: 0, sortRadial: false, maxStdDev: 3 }
+      : { renderer },
+  );
   scene.add(sparkRenderer);
   return { renderer, gl, scene, camera, rig, sparkRenderer };
 }
@@ -412,14 +430,7 @@ async function settle(
   stage.camera.updateProjectionMatrix();
   const derivation = workerFile && input.startPose ? derive(workerFile) : null;
   // Decoding can take long (or stall): leaving must not wait for it to release the renderer.
-  await untilAborted(
-    withTimeout(
-      model.initialized,
-      MODEL_DECODE_TIMEOUT_MS,
-      `Model decoding timed out after ${MODEL_DECODE_TIMEOUT_MS} ms`,
-    ),
-    input.signal,
-  );
+  await decode(model, input.signal);
   if (!input.startPose) placeRig(THREE, rig, model, null);
   if (!workerFile) {
     stage.walk = new Walk(berlinFloor());
@@ -436,22 +447,89 @@ async function settle(
   if (resolved.fallback) input.onWalkableFallback?.(resolved.fallback, resolved.detail);
 }
 
+function decode(model: Stage["model"], signal: AbortSignal) {
+  return untilAborted(
+    withTimeout(
+      model.initialized,
+      MODEL_DECODE_TIMEOUT_MS,
+      `Model decoding timed out after ${MODEL_DECODE_TIMEOUT_MS} ms`,
+    ),
+    signal,
+  );
+}
+
+async function downloadRegion(key: Region, part: Guide["walk"]["core"], signal: AbortSignal) {
+  const fileBytes = await fetchModel({ url: berlin(part.file), bytes: part.bytes, signal });
+  return { key, fileBytes };
+}
+
+/** Each region contributes disjoint splats. Keep it until exit, including on a return trip. */
+function roomLoader(input: SceneInput, spark: Spark, scene: Renderers["scene"], invalidate: () => void) {
+  const { berlin: plan, signal } = input;
+  const state = new Map<Region, "loading" | "ready">();
+  const layers = new Set<Stage["model"]>();
+  let loading = 0;
+  let disposed = false;
+
+  async function add({ key, fileBytes }: Awaited<ReturnType<typeof downloadRegion>>) {
+    if (disposed) return;
+    const mesh = new spark.SplatMesh({ fileBytes, fileType: spark.SplatFileType.SPZ, raycastable: false });
+    layers.add(mesh);
+    await decode(mesh, signal);
+    if (disposed) return;
+    scene.add(mesh);
+    state.set(key, "ready");
+    invalidate();
+  }
+  return {
+    add,
+    ensure(x: number) {
+      if (!plan || disposed) return true;
+      const key = regionAt(x);
+      const part = plan.files[key];
+      if (!part || state.get(key) === "ready") return true;
+      if (state.has(key)) return false;
+      if (++loading === 1) plan.onLoading(true);
+      state.set(key, "loading");
+      void downloadRegion(key, part, signal)
+        .then(add)
+        .catch((error: unknown) => {
+          if (!disposed && !signal.aborted) plan.onError(error);
+        })
+        .finally(() => {
+          if (--loading === 0 && !disposed && !signal.aborted) plan.onLoading(false);
+        });
+      return false;
+    },
+    dispose() {
+      disposed = true;
+      for (const mesh of layers) mesh.dispose();
+      layers.clear();
+    },
+  };
+}
+
 /**
  * Starts a Spark scene in the canvas: the model, the camera at the first photo's pose, the
  * walkable area derived from the splats, and the viewer's pointer and keyboard controls (off
  * until the viewer turns them on).
  */
 export async function startScene(input: SceneInput): Promise<SceneHandle> {
-  const [THREE, spark, file] = await Promise.all([
+  const requests =
+    input.berlin && input.startPose
+      ? initialRegions(input.berlin.files, input.berlin.mode, input.startPose.position[0])
+      : [];
+  const [THREE, spark, file, parts] = await Promise.all([
     import("three"),
     import("@sparkjsdev/spark"),
     fetchModel(input),
+    Promise.all(requests.map(({ key, part }) => downloadRegion(key, part, input.signal))),
   ]);
   // Left before the model arrived: no renderer, no WebGL context on a detached canvas.
   input.signal.throwIfAborted();
-  const { renderer, gl, scene, camera, rig, sparkRenderer } = createStage(THREE, spark, input.canvas);
+  const { renderer, gl, scene, camera, rig, sparkRenderer } = createStage(THREE, spark, input);
   // A copy for the worker: Spark may hand its bytes on to its own workers.
-  const workerFile = input.floorPlan === "berlin" ? null : file.slice(0);
+  const workerFile = input.berlin ? null : file.slice(0);
   const model = new spark.SplatMesh({
     fileBytes: file,
     fileType: spark.SplatFileType.SPZ,
@@ -466,11 +544,21 @@ export async function startScene(input: SceneInput): Promise<SceneHandle> {
     renderer.render(scene, camera);
     pending = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
   }
+  // Keep the previous view while a selected room loads. Only the latest jump
+  // can move the camera, even if requests finish out of order.
+  let destination: { pose: ScanViewerPose; fov: number } | undefined;
   let elapsed = 0;
   const loop = frameLoop((seconds): boolean => {
     elapsed += seconds * 1000;
     controls.tick(seconds);
     if (stage.glide && !stepGlide(rig, stage.glide, elapsed)) stage.glide = null;
+    if (rooms.ensure(destination?.pose.position[0] ?? rig.position.x) && destination) {
+      stage.glide = null;
+      placeRig(THREE, rig, model, destination.pose);
+      camera.fov = destination.fov;
+      camera.updateProjectionMatrix();
+      destination = undefined;
+    }
     if (pending) {
       if (gl.clientWaitSync(pending, 0, 0) === gl.TIMEOUT_EXPIRED) return true;
       gl.deleteSync(pending);
@@ -478,6 +566,7 @@ export async function startScene(input: SceneInput): Promise<SceneHandle> {
     draw();
     return controls.moving || stage.glide !== null;
   });
+  const rooms = roomLoader(input, spark, scene, loop.invalidate);
   sparkRenderer.onDirty = loop.invalidate;
   const controls = attachViewerControls(
     input.canvas,
@@ -493,12 +582,13 @@ export async function startScene(input: SceneInput): Promise<SceneHandle> {
     observer.disconnect();
     loop.setRunning(false);
     if (pending) gl.deleteSync(pending);
+    rooms.dispose();
     model.dispose();
     sparkRenderer.dispose();
     renderer.dispose();
   };
   try {
-    await settle(THREE, stage, input, workerFile);
+    await Promise.all([settle(THREE, stage, input, workerFile), ...parts.map(rooms.add)]);
     input.onDecoded?.();
     // Complete the first sort with the final pose before fading out the poster.
     scene.updateMatrixWorld(true);
@@ -517,10 +607,8 @@ export async function startScene(input: SceneInput): Promise<SceneHandle> {
     setInteractive: controls.setEnabled,
     jump: (pose, fov) => {
       stage.glide = null;
-      placeRig(THREE, rig, model, pose);
+      destination = { pose, fov };
       loop.invalidate();
-      camera.fov = fov;
-      camera.updateProjectionMatrix();
     },
   };
 }

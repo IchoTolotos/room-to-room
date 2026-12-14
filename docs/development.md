@@ -39,9 +39,9 @@ npm run portable
 npm run test:portable
 ```
 
-On Linux, Chromium also needs its system libraries. The [browser checks](../tests/web) serve the static build on loopback using port 43184. Set `PORT` to change it. They open both shipped models with WebGL 2, compare pixels to reference renders, enter a scene from a source camera, load user-selected files and exercise navigation at desktop and phone sizes. Software WebGL can be slow. The production viewer uses the browser’s normal GPU settings.
+On Linux, Chromium also needs its system libraries. The [browser checks](../tests/web) serve the static build on loopback using port 43184. Set `PORT` to change it. They check both loading modes with WebGL 2 and verify which regions load, compare pixels to reference renders, enter a scene from a source camera, load user-selected files and exercise navigation at desktop and phone sizes. Software WebGL can be slow. The production viewer uses the browser’s normal GPU settings.
 
-The [single-file builder](../scripts/portable.mjs) embeds the named assets in `outputs/room-to-room.html`. The [offline check](../scripts/verify-portable.mjs) opens the file with the network disabled, tests the film, map, mask controls, comparison and Light walkthrough, and fails on attempted HTTP requests. It is a large file since it includes both models as base64. For regular use the static build can fetch only the chosen model.
+The [single-file builder](../scripts/portable.mjs) embeds the named assets in `outputs/room-to-room.html`. The [offline check](../scripts/verify-portable.mjs) opens the file with the network disabled, tests the film, map, mask controls, comparison and 3D walkthrough, and fails on attempted HTTP requests. The offline file includes all four parts as base64. The static build requests them as needed.
 
 ### Where to change things
 
@@ -84,7 +84,7 @@ For a small end-to-end run, use the [48-photo reconstruction](../README.md#recon
 
 Place source captures in `datasets/` and new work in `outputs/`. A registration report can include original filenames. A scene, a cutaway and a splat can all disclose the layout and contents of a room. Review every file before sharing. Vite copies the entire `viewer/public/` directory to the static build.
 
-Both browser editions use the same [floor plan](../viewer/src/walk/berlin.ts). I traced it on horizontal slices of the Full reconstruction, inset the edges and joined rooms at their doors. Tests check all camera positions and both directions across each opening and partition. A tap projects onto the floor and travels up to three scene units, stopping at the first blocked cell. Near the horizon the viewer uses the same distance cap. Individual splats never intercept a tap. Keyboard and drag movements use the same grid.
+Both loading modes use the same [floor plan](../viewer/src/walk/berlin.ts). I traced it on horizontal slices of the Full reconstruction, inset the edges and joined rooms at their doors. Tests check all camera positions and both directions across each opening and partition. A tap projects onto the floor and travels up to three scene units, stopping at the first blocked cell. Near the horizon the viewer uses the same distance cap. Individual splats never intercept a tap. Keyboard and drag movements use the same grid.
 
 For imported scans, a worker estimates the floor and looks for walls across three height bands. Gaps in sparse scans can fool it. If the worker can’t establish an enclosed walking area, you can still turn and switch cameras.
 

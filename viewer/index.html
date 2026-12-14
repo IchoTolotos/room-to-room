@@ -50,16 +50,16 @@
                   <button
                     id="choose"
                     aria-expanded="false"
-                    aria-label="Model quality"
+                    aria-label="Model loading"
                     aria-controls="quality"
-                    title="Model quality"
+                    title="Model loading"
                   >
                     <i data-icon="down"></i>
                   </button>
                   <div id="quality" hidden>
-                    <span class="small-caps">Model quality</span>
-                    <button data-quality="light">Light <small>9.9 MB</small></button>
-                    <button data-quality="detail">Detail <small>19.9 MB</small></button>
+                    <span class="small-caps">Model loading</span>
+                    <button data-quality="nearby">By room <small></small></button>
+                    <button data-quality="all">All rooms <small></small></button>
                   </div>
                 </div>
               </div>
@@ -81,7 +81,7 @@
                   <i data-icon="help"></i>
                 </button>
               </div>
-              <span id="walk-notice" hidden></span>
+              <span id="walk-notice" role="status" hidden></span>
             </div>
             <footer class="shots">
               <div class="local-track track" hidden>
@@ -388,12 +388,14 @@
       </p>
       <p>
         I corrected the lens distortion, estimated surfaces with Depth Anything 3 and trained six overlapping
-        rooms in LiteGS. Light and Detail are compressed versions of that reconstruction. The photo
-        comparisons use the full model. The film and cutaway come from earlier gsplat runs.
+        rooms in LiteGS. The viewer loads the hall and your starting room first, then adds detail as you move.
+        Choose All rooms to download everything up front. The photo comparisons use the full model. The film
+        and cutaway come from earlier gsplat runs.
       </p>
       <div class="downloads">
-        <a href="./berlin/light-49aa007e.spz" download><i data-icon="download"></i> Light SPZ · 9.9 MB</a>
-        <a href="./berlin/detail-ed081423.spz" download><i data-icon="download"></i> Detail SPZ · 19.9 MB</a>
+        <a href="https://github.com/IchoTolotos/room-to-room/tree/main/viewer/public/berlin"
+          >Browser files ↗</a
+        >
         <a
           href="https://github.com/IchoTolotos/room-to-room/releases/download/berlin-six-rooms-v1/scene.spz"
           download
@@ -437,8 +439,7 @@
           rel="noreferrer"
           >Depth Anything 3 weights</a
         >
-        use CC BY-NC 4.0. All three SPZ files and their renders are for noncommercial research and evaluation
-        only.
+        use CC BY-NC 4.0. The SPZ files and their renders are for noncommercial research and evaluation only.
       </p>
       <div class="references">
         <a href="https://github.com/IchoTolotos/room-to-room" target="_blank" rel="noreferrer"

@@ -1,28 +1,37 @@
+import { downloadSize } from "./walk/regions";
 import { filmstrip } from "./filmstrip";
 import { berlin, el, failure, show, stepper } from "./dom";
 import type { LocalScene } from "./local";
-import type { Guide, Quality, Room, Viewpoint } from "./types";
+import type { Guide, LoadingMode, Room, Viewpoint } from "./types";
 import type { SceneHandle } from "./walk/scene";
 
 type Mode = "cover" | "loading" | "live";
 
-function qualityMenu(guide: Guide) {
+function loadingMenu(guide: Guide) {
   const button = el("#choose");
   const menu = el("#quality");
   const choices = menu.querySelectorAll<HTMLButtonElement>("[data-quality]");
-  let value: Quality = "light";
+  let value: LoadingMode = "nearby";
+  button.hidden = !guide.walk.living;
+  function refresh(x: number) {
+    const size = downloadSize(guide.walk, value, x);
+    const label = value === "all" ? "All rooms" : "By room";
+    button.title = `Model loading · ${label} (${size})`;
+    button.setAttribute("aria-label", button.title);
+    for (const choice of choices) {
+      const mode = choice.dataset.quality as LoadingMode;
+      choice.querySelector("small")!.textContent = downloadSize(guide.walk, mode, x);
+      choice.setAttribute("aria-pressed", String(mode === value));
+    }
+  }
+  let x = guide.rooms[0].pose.position[0];
   function open(visible: boolean) {
     button.setAttribute("aria-expanded", String(visible));
     menu.hidden = !visible;
   }
-  function choose(key: Quality) {
+  function choose(key: LoadingMode) {
     value = key;
-    const label = key === "detail" ? "Detail" : "Light";
-    const size = (guide.walk[value].bytes / 1e6).toFixed(1);
-    button.title = `Model quality · ${label} (${size} MB)`;
-    button.setAttribute("aria-label", button.title);
-    for (const choice of choices)
-      choice.setAttribute("aria-pressed", String(choice.dataset.quality === value));
+    refresh(x);
     open(false);
   }
   button.onclick = () => {
@@ -31,7 +40,7 @@ function qualityMenu(guide: Guide) {
   };
   for (const choice of choices)
     choice.onclick = () => {
-      choose(choice.dataset.quality as Quality);
+      choose(choice.dataset.quality as LoadingMode);
       button.focus();
     };
   document.addEventListener("pointerdown", (e) => {
@@ -47,7 +56,14 @@ function qualityMenu(guide: Guide) {
     }
   });
   choose(value);
-  return { get: () => value, close: () => open(false) };
+  return {
+    at: (position: number) => {
+      x = position;
+      refresh(x);
+    },
+    get: () => value,
+    close: () => open(false),
+  };
 }
 
 function cover(rooms: Room[]) {
@@ -84,7 +100,7 @@ export function explore(guide: Guide) {
   const enter = el<HTMLButtonElement>("#enter");
   const stage = el("#stage");
   const status = el("#load-status");
-  const quality = qualityMenu(guide);
+  const loading = loadingMenu(guide);
   const poster = cover(rooms);
   const reel = el(".shots .reel");
   const mark = filmstrip(
@@ -140,6 +156,7 @@ export function explore(guide: Guide) {
   function choose(i: number) {
     at = (i + rooms.length) % rooms.length;
     viewpoint = rooms[at];
+    loading.at(viewpoint.pose.position[0]);
     highlight(at, viewpoint.label);
     if (mode === "live") jump();
     else void poster(at);
@@ -175,8 +192,8 @@ export function explore(guide: Guide) {
       document.body.dataset.local = "true";
       pickLocal(0);
     }
-    const key = quality.get();
-    quality.close();
+    const key = loading.get();
+    loading.close();
     el("#problem").hidden = true;
     setMode("loading");
     controller = new AbortController();
@@ -193,7 +210,7 @@ export function explore(guide: Guide) {
         if (signal.aborted) return;
         leave();
         failure(
-          "The graphics context was lost. Try the Light model or play the film.",
+          "The graphics context was lost. Try reloading the page or play the film.",
           new Error("WebGL context lost"),
         );
       },
@@ -202,7 +219,7 @@ export function explore(guide: Guide) {
     stage.replaceChildren(canvas);
     status.textContent = local
       ? "Opening local scene…"
-      : `Loading ${key} model · ${(guide.walk[key].bytes / 1e6).toFixed(1)} MB`;
+      : `Loading 3D · ${downloadSize(guide.walk, key, viewpoint.pose.position[0])}`;
     el("#cancel").focus({ preventScroll: true });
     try {
       const { startScene } = await import("./walk/scene");
@@ -212,11 +229,24 @@ export function explore(guide: Guide) {
       const handle = await startScene({
         canvas,
         signal,
-        url: localUrl ?? berlin(guide.walk[key].file),
-        bytes: local ? local.file.size : guide.walk[key].bytes,
+        url: localUrl ?? berlin(guide.walk.core.file),
+        bytes: local ? local.file.size : guide.walk.core.bytes,
         startPose: viewpoint.pose,
         startFov: viewpoint.fov,
-        floorPlan: local ? undefined : "berlin",
+        berlin: local
+          ? undefined
+          : {
+              files: guide.walk,
+              mode: key,
+              onLoading(active) {
+                warning.textContent = "Loading room detail…";
+                warning.hidden = !active;
+              },
+              onError(error) {
+                leave();
+                failure("Couldn’t load the next room. Check your connection and try again.", error);
+              },
+            },
         eyeRange: local?.heights,
         onDecoded: () => {
           status.textContent = "Sorting splats…";
@@ -241,7 +271,7 @@ export function explore(guide: Guide) {
       failure(
         custom
           ? "Couldn’t open the local scene. Check the SPZ and WebGL 2 support."
-          : "Couldn’t start 3D. Check WebGL 2 support, try Light or play the film.",
+          : "Couldn’t start 3D. Check WebGL 2 support or play the film.",
         error,
       );
     }

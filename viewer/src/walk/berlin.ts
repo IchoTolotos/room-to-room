@@ -3,7 +3,7 @@ import type { WalkableGrid } from "./walkable-area";
 
 // [x, z] in the levelled Berlin reconstruction. These are inset walking limits traced
 // against horizontal slices of the Full splat and checked against the capture path.
-// Both exports share this frame. Only open doorways overlap adjacent rooms.
+// All regions share this frame. Only open doorways overlap adjacent rooms.
 type Outline = [number, number][];
 const living: Outline = [
   [2.78, -2.07],

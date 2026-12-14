@@ -12,7 +12,7 @@ Add your own changes if you adapt it further. The dataset authors do not endorse
 
 ## Six-room research release
 
-The [research license](LICENSE) covers my contributions to the Full SPZ, its compressed Light and Detail editions in `viewer/public/berlin/`, its seven `rooms/` previews and thumbnails, the `matches/*-full.jpg` renders, the Full and walkthrough entries in `index.json` and the six-room run records in `experiments/berlin/results/rooms/`. The original photos and camera data, including the transformed calibration in `scene.json`, retain CC BY 4.0. Include the credit above and [notices](NOTICE) when sharing the research model.
+The [research license](LICENSE) covers my contributions to the Full SPZ, its four browser files in `viewer/public/berlin/`, its seven `rooms/` previews and thumbnails, the `matches/*-full.jpg` renders, the reference render in `tests/web/fixtures/study-door.jpg`, the Full and walkthrough entries in `index.json` and the six-room run records in `experiments/berlin/results/rooms/`. The original photos and camera data, including the transformed calibration in `scene.json`, retain CC BY 4.0. Include the credit above and [notices](NOTICE) when sharing the research model.
 
 ## Source and baseline assets
 
